@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  --latar: light-dark(#f5f8f7, #0f1b1a);
+  --teks: light-dark(#14302c, #e3efec);
+  --garis: light-dark(#b9cfca, #2e4a46);
+  --aksen: light-dark(#0b6b5d, #6fd3bf);
+}
+
+body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  color: var(--aksen);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border-block: 2px solid var(--aksen);
+  padding-block: 1rem;
+  gap: 1rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+ul {
+  columns: 12rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-bottom: 1px solid var(--garis);
+  padding-block: 0.4rem;
+}
