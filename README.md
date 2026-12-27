@@ -1,6 +1,6 @@
 # Dana Bansos
 
-Aplikasi iuran dan penyaluran dana bantuan sosial. Status: T1 (kerangka proyek).
+Aplikasi iuran dan penyaluran dana bantuan sosial. Status: T2 (koneksi Google). Buka /setup/google untuk penyiapan.
 
 ## Menjalankan di komputer
 
