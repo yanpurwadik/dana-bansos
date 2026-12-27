@@ -1,17 +1,10 @@
-import { env, mintaToken, panggil } from "@/lib/google/client";
+import { tabel } from "@/lib/data/repo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { access_token } = await mintaToken({
-      grant_type: "refresh_token",
-      refresh_token: env("GOOGLE_REFRESH_TOKEN"),
-    });
-    await panggil(
-      `https://sheets.googleapis.com/v4/spreadsheets/${env("SPREADSHEET_ID")}/values/Unit!B2`,
-      { headers: { Authorization: `Bearer ${access_token}` } },
-    );
+    await tabel("Unit");
     return Response.json({ tersambung: true });
   } catch (e) {
     console.error(e);

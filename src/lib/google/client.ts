@@ -4,12 +4,21 @@ export function env(nama: string): string {
   return nilai;
 }
 
+export class GalatGoogle extends Error {
+  constructor(
+    readonly status: number,
+    pesan: string,
+  ) {
+    super(`Google menolak (${status}): ${pesan}`);
+  }
+}
+
 export async function panggil<T>(url: string, init: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, cache: "no-store" });
   const data = await res.json();
   if (!res.ok) {
     const pesan = data.error_description ?? data.error?.message ?? data.error;
-    throw new Error(`Google menolak (${res.status}): ${pesan}`);
+    throw new GalatGoogle(res.status, pesan);
   }
   return data as T;
 }
