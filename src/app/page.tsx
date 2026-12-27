@@ -6,9 +6,6 @@ const ANGKA = ["Saldo awal", "Penerimaan", "Pengeluaran", "Saldo akhir"];
 export default function Beranda() {
   return (
     <main>
-      <p>
-        <Link href="/login">Masuk petugas</Link>
-      </p>
       <h1>Dana Bansos</h1>
       <p>Iuran dan penyaluran bantuan sosial pegawai. Data keuangan belum tersambung.</p>
 

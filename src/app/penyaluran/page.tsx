@@ -6,9 +6,6 @@ export default async function Halaman() {
     <main>
       <h1>Penyaluran</h1>
       <p>Masuk sebagai {p.nama}. Isian halaman ini dibuat pada tugas T8.</p>
-      <form method="post" action="/api/logout">
-        <button type="submit">Keluar</button>
-      </form>
     </main>
   );
 }

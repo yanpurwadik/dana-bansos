@@ -49,3 +49,28 @@ li {
   border-bottom: 1px solid var(--garis);
   padding-block: 0.4rem;
 }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--garis);
+}
+
+nav form {
+  margin-left: auto;
+}
+
+a {
+  color: var(--aksen);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  margin-block: 0.25rem;
+  max-width: 100%;
+}
