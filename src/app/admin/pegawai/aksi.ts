@@ -2,22 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { wajibAkses } from "@/lib/auth/pengguna";
+import { catat } from "@/lib/data/log";
 import { tabel, tambah, ubah, type Baris } from "@/lib/data/repo";
 import { kunciNama, KATEGORI, periksa, periksaImpor, type Pegawai } from "@/lib/domain/pegawai";
 
 export type Hasil = { pesan: string; rincian?: string[] };
-
-const catat = (pengguna: string, aksi: string, sheet: string, lama: unknown, baru: unknown) =>
-  tambah("Log", [
-    {
-      waktu: new Date().toISOString(),
-      pengguna,
-      aksi,
-      sheet,
-      nilai_lama: lama ? JSON.stringify(lama) : "",
-      nilai_baru: JSON.stringify(baru).slice(0, 40000),
-    },
-  ]);
 
 const dari = (f: FormData): Pegawai => ({
   nama: String(f.get("nama") ?? ""),

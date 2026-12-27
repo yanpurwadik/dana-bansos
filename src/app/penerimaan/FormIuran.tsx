@@ -1,0 +1,88 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { BULAN, rupiah, type Anggota } from "@/lib/domain/iuran";
+import { tarifBerlaku, type Tarif } from "@/lib/domain/tarif";
+import { bayarIuran } from "./aksi";
+
+type Props = { pegawai: Anggota[]; tarif: Tarif[]; lunas: string[]; kini: string };
+
+export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
+  const [pesan, kirim, sibuk] = useActionState(bayarIuran, "");
+  const [id, setId] = useState("");
+  const [tahun, setTahun] = useState(Number(kini.slice(0, 4)));
+  const [awal, setAwal] = useState(Number(kini.slice(5, 7)));
+  const [akhir, setAkhir] = useState(Number(kini.slice(5, 7)));
+  const p = pegawai.find((x) => x.id === id);
+  const dibayar = BULAN.filter((_, i) => lunas.includes(`${id}|${tahun}|${i + 1}`));
+  let total = 0;
+  for (let b = awal; p && b <= akhir; b++) {
+    total += tarifBerlaku(tarif, p.kategori, `${tahun}-${String(b).padStart(2, "0")}`) ?? 0;
+  }
+  const pilihBulan = (nama: string, nilai: number, ubah: (n: number) => void) => (
+    <select name={nama} value={nilai} onChange={(e) => ubah(Number(e.target.value))}>
+      {BULAN.map((b, i) => (
+        <option key={b} value={i + 1}>
+          {b}
+        </option>
+      ))}
+    </select>
+  );
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => kirim(data));
+      }}
+    >
+      <p>
+        <label>
+          Pegawai{" "}
+          <select name="pegawai_id" value={id} onChange={(e) => setId(e.target.value)} required>
+            <option value="">Pilih pegawai</option>
+            {pegawai.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nama} ({x.unit})
+              </option>
+            ))}
+          </select>
+        </label>
+      </p>
+      {p && (
+        <p>
+          {p.unit}, {p.kategori}. Sudah dibayar {tahun}: {dibayar.join(", ") || "belum ada"}.
+        </p>
+      )}
+      <p>
+        <label>
+          Tahun iuran{" "}
+          <input
+            type="number"
+            name="tahun"
+            min="2000"
+            max="2100"
+            value={tahun}
+            onChange={(e) => setTahun(Number(e.target.value))}
+          />
+        </label>{" "}
+        <label>Dari {pilihBulan("awal", awal, setAwal)}</label>{" "}
+        <label>Sampai {pilihBulan("akhir", akhir, setAkhir)}</label>
+      </p>
+      <p>
+        <label>
+          Tanggal terima{" "}
+          <input type="date" name="tanggal" defaultValue={kini} max={kini} required />
+        </label>
+      </p>
+      <p>
+        Total: <strong>{rupiah(total)}</strong>
+      </p>
+      <button type="submit" disabled={sibuk}>
+        {sibuk ? "Menyimpan…" : "Simpan iuran"}
+      </button>
+      <p role="status">{pesan}</p>
+    </form>
+  );
+}
