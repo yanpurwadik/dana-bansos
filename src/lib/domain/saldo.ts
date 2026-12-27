@@ -5,7 +5,11 @@ const jumlah = (b: Bernilai) => b.reduce((t, x) => t + (Number(x.nilai) || 0), 0
 export const hitungSaldo = (awal: Bernilai, masuk: Bernilai, keluar: Bernilai) =>
   jumlah(awal) + jumlah(masuk) - jumlah(keluar);
 
-export const BIAYA_BANK = ["Biaya admin kartu", "Biaya admin rekening"];
+export const BIAYA_BANK = [
+  "Biaya admin kartu",
+  "Biaya admin rekening",
+  "Biaya admin kartu dan rekening",
+];
 
 export const JENIS_BANTUAN = [
   "Pelepasan purna bakti",
