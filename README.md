@@ -17,3 +17,4 @@ Perlu Node.js 22 atau lebih baru.
 1. Buat repositori GitHub baru (disarankan privat), lalu unggah isi folder ini.
 2. Di vercel.com pilih Add New > Project, lalu impor repositori tersebut.
 3. Biarkan pengaturan bawaan Next.js, lalu pilih Deploy.
+   SESSION_SECRET wajib minimal 32 karakter.
