@@ -4,6 +4,7 @@ import { tabel } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { JENIS_BANTUAN, jenisDiizinkan } from "@/lib/domain/saldo";
+import { Unggah } from "./Unggah";
 import { catatPenyaluran, hapusPenyaluran, ubahPenyaluran } from "./aksi";
 
 export default async function Penyaluran({
@@ -23,6 +24,8 @@ export default async function Penyaluran({
   const daftar = (await tabel("Pengeluaran"))
     .filter((b) => jenis.includes(String(b.jenis)) && String(b.tanggal).startsWith(tahun))
     .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+
+  const lampiran = await tabel("Lampiran");
 
   return (
     <main>
@@ -86,6 +89,18 @@ export default async function Penyaluran({
             {b.tanggal}: {b.nama_penerima} ({b.unit}), {b.jenis}, {rupiah(Number(b.nilai))}
           </summary>
           <p>Dicatat oleh {b.dibuat_oleh}.</p>
+          <ul>
+            {lampiran
+              .filter((l) => l.pengeluaran_id === b.id)
+              .map((l) => (
+                <li key={String(l.id)}>
+                  <a href={`/api/lampiran/${l.id}`} target="_blank">
+                    {l.nama_file}
+                  </a>
+                </li>
+              ))}
+          </ul>
+          <Unggah id={String(b.id)} />
           <Formulir aksi={ubahPenyaluran} tombol="Simpan perubahan">
             <input type="hidden" name="id" value={b.id} />
             <input type="date" name="tanggal" aria-label="Tanggal" defaultValue={b.tanggal} />{" "}

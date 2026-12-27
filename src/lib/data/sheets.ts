@@ -2,7 +2,7 @@ import { env, GalatGoogle, mintaToken, panggil } from "@/lib/google/client";
 
 let token: { nilai: string; habis: number } | null = null;
 
-async function aksesToken() {
+export async function aksesToken() {
   if (!token || Date.now() > token.habis) {
     const t = await mintaToken({
       grant_type: "refresh_token",
