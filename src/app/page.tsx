@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 
 const ANGKA = ["Saldo awal", "Penerimaan", "Pengeluaran", "Saldo akhir"];
@@ -23,6 +24,9 @@ export default function Beranda() {
           <li key={nama}>{nama}</li>
         ))}
       </ul>
+      <footer>
+        <Link href="/privasi">Kebijakan Privasi</Link>
+      </footer>
     </main>
   );
 }
