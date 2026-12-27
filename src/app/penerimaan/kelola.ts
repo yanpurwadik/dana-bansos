@@ -5,6 +5,7 @@ import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
 import { hapusLunak, tabel, tambah, ubah } from "@/lib/data/repo";
+import { saldoKini } from "@/lib/data/saldo";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { bolehKelola, nilaiSah, tanggalSah } from "@/lib/domain/penerimaan";
 
@@ -25,6 +26,9 @@ export async function ubahPenerimaan(_: Hasil, f: FormData): Promise<Hasil> {
   // Nilai iuran mengikuti tarif; hanya bunga bank yang nilainya boleh diubah.
   const nilai = baris.jenis === "bunga bank" ? Number(f.get("nilai")) : Number(baris.nilai);
   if (!nilaiSah(nilai)) return { pesan: "Nilai harus lebih dari 0." };
+  if ((await saldoKini()) + nilai - Number(baris.nilai) < 0) {
+    return { pesan: "Ditolak: perubahan ini membuat saldo minus." };
+  }
   const { lama, baru } = await ubah("Penerimaan", id, {
     tanggal_terima,
     nilai,
@@ -39,6 +43,9 @@ export async function hapusPenerimaan(_: Hasil, f: FormData): Promise<Hasil> {
   const { p, id, baris } = await ambil(f);
   if (!baris) return { pesan: "Data tidak ditemukan atau bukan milik unit Anda." };
   if (f.get("yakin") !== "ya") return { pesan: "Centang konfirmasi dahulu." };
+  if ((await saldoKini()) - Number(baris.nilai) < 0) {
+    return { pesan: "Ditolak: dana ini sudah disalurkan, saldo akan minus." };
+  }
   const { lama, baru } = await hapusLunak("Penerimaan", id);
   await catat(p.nama, "hapus", "Penerimaan", lama, baru);
   revalidatePath("/penerimaan");
