@@ -8,6 +8,7 @@ import { tabel, tambah, ubah } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { bacaNilai, periksaImporLama, type Sasaran } from "@/lib/domain/impor";
+import type { Tarif } from "@/lib/domain/tarif";
 import { tanggalSah } from "@/lib/domain/penerimaan";
 
 export async function simpanSaldoAwal(_: Hasil, f: FormData): Promise<Hasil> {
@@ -40,6 +41,7 @@ export async function imporLama(_: Hasil, f: FormData): Promise<Hasil> {
     ada: await tabel(sasaran),
     kini: hariIni(),
     mulai: String(awal.tanggal),
+    tarif: (await tabel("Tarif")) as unknown as Tarif[],
   });
   const total = sah.reduce((t, b) => t + Number(b.nilai), 0);
   const ringkas = `${sah.length} baris baru (${rupiah(total)}), ${dilewati} sudah ada, ${salah.length} salah.`;

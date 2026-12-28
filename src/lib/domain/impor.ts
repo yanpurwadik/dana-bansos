@@ -1,6 +1,7 @@
 import { kunciNama, uraiCsv } from "./pegawai";
 import { BIAYA_BANK, JENIS_BANTUAN } from "./saldo";
 import { tanggalSah } from "./penerimaan";
+import { tarifBerlaku, type Tarif } from "./tarif";
 import { UNIT } from "./unit";
 
 export const JUDUL_IMPOR = {
@@ -22,6 +23,23 @@ export function bacaNilai(s: string): number {
   return /^(\d+|\d{1,3}(\.\d{3})+)$/.test(b) ? Number(b.replace(/\./g, "")) : NaN;
 }
 
+/** "3", "1-6", "1,3,5" atau gabungannya. null bila tidak sah atau ada bulan ganda. */
+export function bacaDaftarBulan(s: string): number[] | null {
+  const hasil: number[] = [];
+  for (const bagian of s
+    .replace(/\s|/g, "")
+    .replace(/s\.?d\.?/gi, "-")
+    .split(",")) {
+    const m = bagian.match(/^(\d{1,2})(?:-(\d{1,2}))?$/);
+    if (!m) return null;
+    const awal = Number(m[1]);
+    const akhir = Number(m[2] ?? m[1]);
+    if (awal < 1 || akhir > 12 || akhir < awal) return null;
+    for (let b = awal; b <= akhir; b++) hasil.push(b);
+  }
+  return new Set(hasil).size === hasil.length ? hasil : null;
+}
+
 function kunci(s: Sasaran, d: Data) {
   const k =
     s === "Pengeluaran"
@@ -40,6 +58,7 @@ type Konteks = {
   ada: Data[];
   kini: string;
   mulai: string; // tanggal saldo awal
+  tarif: Tarif[];
 };
 
 export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
@@ -70,6 +89,7 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
     if (!(nilai > 0)) return tolak("nilai tidak sah");
 
     let data: Data;
+    const daftar: Data[] = [];
     if (!masuk) {
       const jenis = [...JENIS_BANTUAN, ...BIAYA_BANK].find(
         (j) => j.toLowerCase() === sel.jenis.toLowerCase(),
@@ -101,38 +121,50 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
       const p = unit && orang.get(kunciNama({ nama: sel.nama.replace(/\s+/g, " "), unit }));
       if (!p) return tolak(`pegawai "${sel.nama}" di unit "${sel.unit}" belum terdaftar`);
       const tahun = Number(sel.tahun_iuran);
-      const bulan = Number(sel.bulan_iuran);
-      const periode = `${tahun}-${String(bulan).padStart(2, "0")}`;
-      if (!Number.isInteger(tahun) || !Number.isInteger(bulan) || bulan < 1 || bulan > 12) {
-        return tolak("tahun atau bulan iuran tidak sah (bulan diisi 1 sampai 12)");
+      const bulan = bacaDaftarBulan(sel.bulan_iuran);
+      if (!Number.isInteger(tahun) || tahun < 2000 || !bulan) {
+        return tolak("tahun atau bulan iuran tidak sah (contoh bulan: 3, 1-6, atau 1,3,5)");
       }
-      if (
-        periode < String(p.bulan_mulai) ||
-        (p.bulan_berakhir && periode > String(p.bulan_berakhir))
-      ) {
-        return tolak("bulan di luar masa iuran pegawai");
+      // nilai = total yang dibayar pada baris itu, dibagi rata per bulan.
+      const perBulan = nilai / bulan.length;
+      for (const b of bulan) {
+        const periode = `${tahun}-${String(b).padStart(2, "0")}`;
+        if (
+          periode < String(p.bulan_mulai) ||
+          (p.bulan_berakhir && periode > String(p.bulan_berakhir))
+        ) {
+          return tolak(`bulan ${b} di luar masa iuran pegawai`);
+        }
+        if (bulan.length > 1 && perBulan !== tarifBerlaku(k.tarif, String(p.kategori), periode)) {
+          return tolak(`nilai harus total seluruh bulan (${bulan.length} bulan x tarif)`);
+        }
+        daftar.push({
+          jenis: "iuran",
+          pegawai_id: String(p.id),
+          nama: String(p.nama),
+          unit: unit!,
+          tahun_iuran: tahun,
+          bulan_iuran: b,
+          tanggal_terima: tanggal,
+          nilai: perBulan,
+          keterangan: sel.keterangan,
+        });
       }
-      data = {
-        jenis: "iuran",
-        pegawai_id: String(p.id),
-        nama: String(p.nama),
-        unit: unit!,
-        tahun_iuran: tahun,
-        bulan_iuran: bulan,
-        tanggal_terima: tanggal,
-        nilai,
-        keterangan: sel.keterangan,
-      };
-      if (bulanDiFile.has(kunci(sasaran, data))) return tolak("bulan iuran ganda di berkas");
-      bulanDiFile.add(kunci(sasaran, data));
+      if (daftar.some((d) => bulanDiFile.has(kunci(sasaran, d)))) {
+        return tolak("bulan iuran ganda di berkas");
+      }
+      daftar.forEach((d) => bulanDiFile.add(kunci(sasaran, d)));
+      data = daftar[0];
     } else return tolak('jenis harus "iuran" atau "bunga bank"');
 
     // Baris yang sudah ada di data tidak diimpor lagi.
-    const n = sisa.get(kunci(sasaran, data)) ?? 0;
-    if (n > 0) {
-      sisa.set(kunci(sasaran, data), n - 1);
-      dilewati++;
-    } else sah.push(data);
+    for (const d of daftar.length ? daftar : [data]) {
+      const n = sisa.get(kunci(sasaran, d)) ?? 0;
+      if (n > 0) {
+        sisa.set(kunci(sasaran, d), n - 1);
+        dilewati++;
+      } else sah.push(d);
+    }
   });
   return { sah, salah, dilewati };
 }
