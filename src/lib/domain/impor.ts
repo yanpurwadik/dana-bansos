@@ -1,6 +1,7 @@
 import { uraiCsv } from "./pegawai";
 import { namaKunci, penempatanPada, type Orang } from "./penempatan";
 import { BIAYA_BANK, JENIS_BANTUAN } from "./saldo";
+import { rupiah } from "./iuran";
 import { tanggalSah } from "./penerimaan";
 import { tarifBerlaku, type Tarif } from "./tarif";
 import { UNIT } from "./unit";
@@ -119,6 +120,9 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
         keterangan: sel.keterangan,
       };
     } else if (sel.jenis.toLowerCase() === "iuran") {
+      if (k.pegawai.filter((x) => namaKunci(x.nama) === namaKunci(sel.nama)).length > 1) {
+        return tolak(`data pegawai "${sel.nama}" ganda; sisakan satu di sheet Pegawai`);
+      }
       const p = orang.get(namaKunci(sel.nama));
       if (!p) return tolak(`pegawai "${sel.nama}" belum terdaftar`);
       const tahun = Number(sel.tahun_iuran);
@@ -126,24 +130,34 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
       if (!Number.isInteger(tahun) || tahun < 2000 || !bulan) {
         return tolak("tahun atau bulan iuran tidak sah (contoh bulan: 3, 1-6, atau 1,3,5)");
       }
-      // nilai = total yang dibayar pada baris itu, dibagi rata per bulan.
-      const perBulan = nilai / bulan.length;
+      // nilai = total yang dibayar pada baris itu.
+      const rincian: { bulan: number; unit: string; kategori: string; tarif: number }[] = [];
       for (const b of bulan) {
         const periode = `${tahun}-${String(b).padStart(2, "0")}`;
         const r = penempatanPada(p.riwayat, periode);
-        if (!r) return tolak(`bulan ${b} di luar masa iuran pegawai`);
-        if (bulan.length > 1 && perBulan !== tarifBerlaku(k.tarif, r.kategori, periode)) {
-          return tolak(`nilai harus total seluruh bulan (${bulan.length} bulan x tarif)`);
-        }
+        if (!r) return tolak(`bulan ${b}/${tahun} di luar masa iuran pegawai`);
+        const t = tarifBerlaku(k.tarif, r.kategori, periode);
+        if (bulan.length > 1 && t === null) return tolak(`tarif ${r.kategori} belum diatur`);
+        rincian.push({ bulan: b, unit: r.unit, kategori: r.kategori, tarif: t ?? 0 });
+      }
+      const seharusnya = rincian.reduce((n, x) => n + x.tarif, 0);
+      if (bulan.length > 1 && nilai !== seharusnya) {
+        const arti = rincian.map((x) => `${x.bulan}/${tahun} ${x.kategori} ${rupiah(x.tarif)}`);
+        return tolak(
+          `nilai ${rupiah(nilai)} tidak sama dengan total menurut riwayat ${p.nama}, ` +
+            `yaitu ${rupiah(seharusnya)} (${arti.join("; ")})`,
+        );
+      }
+      for (const x of rincian) {
         daftar.push({
           jenis: "iuran",
           pegawai_id: p.id,
           nama: p.nama,
-          unit: r.unit,
+          unit: x.unit,
           tahun_iuran: tahun,
-          bulan_iuran: b,
+          bulan_iuran: x.bulan,
           tanggal_terima: tanggal,
-          nilai: perBulan,
+          nilai: bulan.length > 1 ? x.tarif : nilai,
           keterangan: sel.keterangan,
         });
       }

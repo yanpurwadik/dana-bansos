@@ -47,7 +47,8 @@ export async function imporLama(_: Hasil, f: FormData): Promise<Hasil> {
   const total = sah.reduce((t, b) => t + Number(b.nilai), 0);
   const ringkas = `${sah.length} baris baru (${rupiah(total)}), ${dilewati} sudah ada, ${salah.length} salah.`;
   if (f.get("mode") !== "simpan") return { pesan: `Pratinjau: ${ringkas}`, rincian: salah };
-  if (salah.length) return { pesan: `Belum disimpan. Perbaiki dahulu. ${ringkas}`, rincian: salah };
+  if (salah.length && f.get("lewati") !== "ya")
+    return { pesan: `Belum disimpan. Perbaiki dahulu. ${ringkas}`, rincian: salah };
   if (!sah.length) return { pesan: "Tidak ada baris baru." };
   const dibuat_pada = new Date().toISOString();
   await tambah(

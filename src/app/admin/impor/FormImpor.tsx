@@ -20,6 +20,12 @@ export function FormImpor() {
       </select>{" "}
       <input type="file" name="berkas" accept=".csv" required />
       <p>
+        <label>
+          <input type="checkbox" name="lewati" value="ya" /> Simpan baris yang benar saja, lewati
+          yang salah
+        </label>
+      </p>
+      <p>
         <button name="mode" value="pratinjau" disabled={sibuk}>
           Pratinjau
         </button>{" "}
