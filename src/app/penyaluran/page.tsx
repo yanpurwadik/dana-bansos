@@ -2,6 +2,7 @@ import { Formulir } from "@/app/admin/pegawai/Formulir";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { tabel } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
+import { daftarOrang } from "@/lib/data/orang";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { JENIS_BANTUAN, jenisDiizinkan } from "@/lib/domain/saldo";
 import { Unggah } from "./Unggah";
@@ -18,9 +19,7 @@ export default async function Penyaluran({
   const jenis = jenisDiizinkan(p);
   const bantuan = jenis.includes(JENIS_BANTUAN[0]);
   const saldo = await saldoKini(false);
-  const pegawai = (await tabel("Pegawai")).sort((a, b) =>
-    String(a.nama).localeCompare(String(b.nama)),
-  );
+  const pegawai = (await daftarOrang()).sort((a, b) => a.nama.localeCompare(b.nama));
   const daftar = (await tabel("Pengeluaran"))
     .filter((b) => jenis.includes(String(b.jenis)) && String(b.tanggal).startsWith(tahun))
     .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
@@ -53,8 +52,8 @@ export default async function Penyaluran({
               <select name="pegawai_id">
                 <option value="">Pilih pegawai</option>
                 {pegawai.map((x) => (
-                  <option key={String(x.id)} value={x.id}>
-                    {x.nama} ({x.unit})
+                  <option key={x.id} value={x.id}>
+                    {x.nama} ({x.riwayat.at(-1)?.unit})
                   </option>
                 ))}
               </select>

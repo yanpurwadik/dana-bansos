@@ -1,4 +1,5 @@
-import { kunciNama, uraiCsv } from "./pegawai";
+import { uraiCsv } from "./pegawai";
+import { namaKunci, penempatanPada, type Orang } from "./penempatan";
 import { BIAYA_BANK, JENIS_BANTUAN } from "./saldo";
 import { tanggalSah } from "./penerimaan";
 import { tarifBerlaku, type Tarif } from "./tarif";
@@ -54,7 +55,7 @@ function kunci(s: Sasaran, d: Data) {
 }
 
 type Konteks = {
-  pegawai: Record<string, unknown>[];
+  pegawai: Orang[];
   ada: Data[];
   kini: string;
   mulai: string; // tanggal saldo awal
@@ -69,7 +70,7 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
   if (judul.map((j) => j.trim().toLowerCase()).join(";") !== JUDUL_IMPOR[sasaran]) {
     return { sah, salah: [`Baris judul harus: ${JUDUL_IMPOR[sasaran]}`], dilewati };
   }
-  const orang = new Map(k.pegawai.map((p) => [kunciNama(p as { nama: string; unit: string }), p]));
+  const orang = new Map(k.pegawai.map((p) => [namaKunci(p.nama), p]));
   const sisa = new Map<string, number>();
   for (const d of k.ada) sisa.set(kunci(sasaran, d), (sisa.get(kunci(sasaran, d)) ?? 0) + 1);
   const bulanDiFile = new Set<string>();
@@ -100,7 +101,7 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
       const nama = bank ? "Bank" : sel.nama_penerima;
       const u = bank ? "Bank" : unit!;
       data = {
-        pegawai_id: String(orang.get(kunciNama({ nama, unit: u }))?.id ?? ""),
+        pegawai_id: orang.get(namaKunci(nama))?.id ?? "",
         nama_penerima: nama,
         unit: u,
         tanggal,
@@ -118,8 +119,8 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
         keterangan: sel.keterangan,
       };
     } else if (sel.jenis.toLowerCase() === "iuran") {
-      const p = unit && orang.get(kunciNama({ nama: sel.nama.replace(/\s+/g, " "), unit }));
-      if (!p) return tolak(`pegawai "${sel.nama}" di unit "${sel.unit}" belum terdaftar`);
+      const p = orang.get(namaKunci(sel.nama));
+      if (!p) return tolak(`pegawai "${sel.nama}" belum terdaftar`);
       const tahun = Number(sel.tahun_iuran);
       const bulan = bacaDaftarBulan(sel.bulan_iuran);
       if (!Number.isInteger(tahun) || tahun < 2000 || !bulan) {
@@ -129,20 +130,16 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
       const perBulan = nilai / bulan.length;
       for (const b of bulan) {
         const periode = `${tahun}-${String(b).padStart(2, "0")}`;
-        if (
-          periode < String(p.bulan_mulai) ||
-          (p.bulan_berakhir && periode > String(p.bulan_berakhir))
-        ) {
-          return tolak(`bulan ${b} di luar masa iuran pegawai`);
-        }
-        if (bulan.length > 1 && perBulan !== tarifBerlaku(k.tarif, String(p.kategori), periode)) {
+        const r = penempatanPada(p.riwayat, periode);
+        if (!r) return tolak(`bulan ${b} di luar masa iuran pegawai`);
+        if (bulan.length > 1 && perBulan !== tarifBerlaku(k.tarif, r.kategori, periode)) {
           return tolak(`nilai harus total seluruh bulan (${bulan.length} bulan x tarif)`);
         }
         daftar.push({
           jenis: "iuran",
-          pegawai_id: String(p.id),
-          nama: String(p.nama),
-          unit: unit!,
+          pegawai_id: p.id,
+          nama: p.nama,
+          unit: r.unit,
           tahun_iuran: tahun,
           bulan_iuran: b,
           tanggal_terima: tanggal,

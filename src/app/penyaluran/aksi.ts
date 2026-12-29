@@ -6,6 +6,8 @@ import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
 import { hapusLunak, tabel, tambah, ubah } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
+import { daftarOrang } from "@/lib/data/orang";
+import { penempatanPada } from "@/lib/domain/penempatan";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { nilaiSah, tanggalSah } from "@/lib/domain/penerimaan";
 import { BIAYA_BANK, jenisDiizinkan } from "@/lib/domain/saldo";
@@ -28,9 +30,10 @@ export async function catatPenyaluran(_: Hasil, f: FormData): Promise<Hasil> {
 
   let penerima = { pegawai_id: "", nama_penerima: "Bank", unit: "Bank" };
   if (!BIAYA_BANK.includes(jenis)) {
-    const x = (await tabel("Pegawai")).find((b) => b.id === teks(f, "pegawai_id"));
+    const x = (await daftarOrang()).find((o) => o.id === teks(f, "pegawai_id"));
     if (!x) return { pesan: "Pilih penerima bantuan." };
-    penerima = { pegawai_id: String(x.id), nama_penerima: String(x.nama), unit: String(x.unit) };
+    const r = penempatanPada(x.riwayat, tanggal.slice(0, 7)) ?? x.riwayat.at(-1);
+    penerima = { pegawai_id: x.id, nama_penerima: x.nama, unit: r?.unit ?? "" };
   }
   const saldo = await saldoKini();
   if (nilai > saldo) return kurang(saldo);

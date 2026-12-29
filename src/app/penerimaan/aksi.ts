@@ -4,16 +4,15 @@ import { revalidatePath } from "next/cache";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
 import { tabel, tambah } from "@/lib/data/repo";
-import { hariIni, rupiah, susunIuran, type Anggota } from "@/lib/domain/iuran";
+import { daftarOrang } from "@/lib/data/orang";
+import { hariIni, rupiah, susunIuran } from "@/lib/domain/iuran";
 import type { Tarif } from "@/lib/domain/tarif";
 
 export async function bayarIuran(_: string, f: FormData): Promise<string> {
   const p = await wajibAkses("penerimaan");
   const id = String(f.get("pegawai_id") ?? "");
-  const pegawai = (await tabel("Pegawai", { segar: true })).find((b) => b.id === id) as
-    Anggota | undefined;
+  const pegawai = (await daftarOrang(true)).find((o) => o.id === id);
   if (!pegawai) return "Pilih pegawai dahulu.";
-  if (p.peran === "operator" && pegawai.unit !== p.unit) return "Pegawai itu bukan dari unit Anda.";
 
   const tahun = Number(f.get("tahun"));
   const tanggal = String(f.get("tanggal") ?? "");
@@ -33,6 +32,9 @@ export async function bayarIuran(_: string, f: FormData): Promise<string> {
     kini: hariIni(),
   });
   if (!hasil.baris) return hasil.alasan;
+  if (p.peran === "operator" && hasil.baris.some((b) => b.unit !== p.unit)) {
+    return "Pada sebagian bulan itu pegawai tidak berada di unit Anda.";
+  }
 
   const baru = await tambah(
     "Penerimaan",
@@ -41,7 +43,6 @@ export async function bayarIuran(_: string, f: FormData): Promise<string> {
       jenis: "iuran",
       pegawai_id: id,
       nama: pegawai.nama,
-      unit: pegawai.unit,
       tanggal_terima: tanggal,
       dibuat_oleh: p.nama,
       dibuat_pada: new Date().toISOString(),

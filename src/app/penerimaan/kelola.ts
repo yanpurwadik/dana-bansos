@@ -6,6 +6,8 @@ import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
 import { hapusLunak, tabel, tambah, ubah } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
+import { daftarOrang } from "@/lib/data/orang";
+import { ikutPenempatan } from "@/lib/domain/penempatan";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { bolehKelola, nilaiSah, tanggalSah } from "@/lib/domain/penerimaan";
 
@@ -14,7 +16,8 @@ const teks = (f: FormData, nama: string) => String(f.get(nama) ?? "").trim();
 async function ambil(f: FormData) {
   const p = await wajibAkses("penerimaan");
   const id = teks(f, "id");
-  const baris = (await tabel("Penerimaan", { segar: true })).find((b) => b.id === id);
+  const semua = await tabel("Penerimaan", { segar: true });
+  const baris = ikutPenempatan(semua, await daftarOrang()).find((b) => b.id === id);
   return { p, id, baris: baris && bolehKelola(p, baris) ? baris : null };
 }
 

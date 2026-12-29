@@ -5,10 +5,7 @@ const dasar = {
   pegawai: {
     id: "1",
     nama: "A",
-    unit: "HO",
-    kategori: "Pegawai",
-    bulan_mulai: "2027-01",
-    bulan_berakhir: "",
+    riwayat: [{ unit: "HO", kategori: "Pegawai", bulan_mulai: "2027-01", bulan_berakhir: "" }],
   },
   tahun: 2027,
   awal: 1,

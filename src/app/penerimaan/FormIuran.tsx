@@ -1,11 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { BULAN, rupiah, type Anggota } from "@/lib/domain/iuran";
+import { BULAN, rupiah } from "@/lib/domain/iuran";
+import { penempatanPada, type Orang } from "@/lib/domain/penempatan";
 import { tarifBerlaku, type Tarif } from "@/lib/domain/tarif";
 import { bayarIuran } from "./aksi";
 
-type Props = { pegawai: Anggota[]; tarif: Tarif[]; lunas: string[]; kini: string };
+type Props = { pegawai: Orang[]; tarif: Tarif[]; lunas: string[]; kini: string };
 
 export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
   const [pesan, kirim, sibuk] = useActionState(bayarIuran, "");
@@ -16,8 +17,13 @@ export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
   const p = pegawai.find((x) => x.id === id);
   const dibayar = BULAN.filter((_, i) => lunas.includes(`${id}|${tahun}|${i + 1}`));
   let total = 0;
+  const unit = new Set<string>();
   for (let b = awal; p && b <= akhir; b++) {
-    total += tarifBerlaku(tarif, p.kategori, `${tahun}-${String(b).padStart(2, "0")}`) ?? 0;
+    const bulan = `${tahun}-${String(b).padStart(2, "0")}`;
+    const r = penempatanPada(p.riwayat, bulan);
+    if (!r) continue;
+    unit.add(`${r.unit} (${r.kategori})`);
+    total += tarifBerlaku(tarif, r.kategori, bulan) ?? 0;
   }
   const pilihBulan = (nama: string, nilai: number, ubah: (n: number) => void) => (
     <select name={nama} value={nilai} onChange={(e) => ubah(Number(e.target.value))}>
@@ -44,7 +50,7 @@ export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
             <option value="">Pilih pegawai</option>
             {pegawai.map((x) => (
               <option key={x.id} value={x.id}>
-                {x.nama} ({x.unit})
+                {x.nama} ({x.riwayat.at(-1)?.unit})
               </option>
             ))}
           </select>
@@ -52,7 +58,8 @@ export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
       </p>
       {p && (
         <p>
-          {p.unit}, {p.kategori}. Sudah dibayar {tahun}: {dibayar.join(", ") || "belum ada"}.
+          {[...unit].join(", ") || "Di luar masa iuran"}. Sudah dibayar {tahun}:{" "}
+          {dibayar.join(", ") || "belum ada"}.
         </p>
       )}
       <p>

@@ -1,7 +1,9 @@
 import { Formulir } from "@/app/admin/pegawai/Formulir";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { tabel } from "@/lib/data/repo";
-import { BULAN, hariIni, rupiah, type Anggota } from "@/lib/domain/iuran";
+import { daftarOrang } from "@/lib/data/orang";
+import { ikutPenempatan } from "@/lib/domain/penempatan";
+import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
 import { bolehKelola } from "@/lib/domain/penerimaan";
 import type { Tarif } from "@/lib/domain/tarif";
 import { Daftar } from "./Daftar";
@@ -16,11 +18,13 @@ export default async function Penerimaan({
   const p = await wajibAkses("penerimaan");
   const kini = hariIni();
   const { tahun = kini.slice(0, 4), bulan = "" } = await searchParams;
-  const pegawai = (
-    (await tabel("Pegawai")).filter((b) => bolehKelola(p, b)) as unknown as Anggota[]
-  ).sort((a, b) => a.nama.localeCompare(b.nama));
-  const semua = (await tabel("Penerimaan")).filter((b) => bolehKelola(p, b));
-  const lunas = semua.map((b) => `${b.pegawai_id}|${b.tahun_iuran}|${b.bulan_iuran}`);
+  const orang = await daftarOrang();
+  const pegawai = orang
+    .filter((o) => p.peran === "admin" || o.riwayat.some((r) => r.unit === p.unit))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+  const semuaIuran = await tabel("Penerimaan");
+  const semua = ikutPenempatan(semuaIuran, orang).filter((b) => bolehKelola(p, b));
+  const lunas = semuaIuran.map((b) => `${b.pegawai_id}|${b.tahun_iuran}|${b.bulan_iuran}`);
   const awalan = bulan ? `${tahun}-${bulan.padStart(2, "0")}` : tahun;
   const periode = semua
     .filter((b) => String(b.tanggal_terima).startsWith(awalan))

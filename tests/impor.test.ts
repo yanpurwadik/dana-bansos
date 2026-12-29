@@ -30,10 +30,7 @@ describe("iuran beberapa bulan dalam satu baris", () => {
     {
       id: "1",
       nama: "Budi",
-      unit: "HO",
-      kategori: "Pegawai",
-      bulan_mulai: "2025-01",
-      bulan_berakhir: "",
+      riwayat: [{ unit: "HO", kategori: "Pegawai", bulan_mulai: "2025-01", bulan_berakhir: "" }],
     },
   ];
   const konteks = {

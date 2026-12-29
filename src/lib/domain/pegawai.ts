@@ -1,3 +1,4 @@
+import { bertabrakan, namaKunci, type Orang } from "./penempatan";
 import { UNIT_PEGAWAI } from "./unit";
 
 export const KATEGORI = ["Pegawai", "Eselon I", "Eselon II"] as const;
@@ -64,28 +65,28 @@ export function periksa(m: Pegawai): { data: Pegawai } | { alasan: string } {
   return { data: { nama, unit, kategori, bulan_mulai: mulai, bulan_berakhir: akhir } };
 }
 
-export const kunciNama = (p: { nama: unknown; unit: unknown }) =>
-  `${p.nama}|${p.unit}`.toLowerCase();
-
-export function periksaImpor(teks: string, adaKunci: Set<string>) {
+export function periksaImpor(teks: string, ada: Orang[]) {
   const [judul = [], ...baris] = uraiCsv(teks);
   const sah: Pegawai[] = [];
   const ditolak: string[] = [];
   if (judul.map((j) => j.trim().toLowerCase()).join(";") !== JUDUL_CSV) {
     return { sah, ditolak: [`Baris judul harus: ${JUDUL_CSV}`] };
   }
-  const dipakai = new Set(adaKunci);
+  const riwayat = new Map(ada.map((o) => [namaKunci(o.nama), [...o.riwayat]]));
   baris.forEach((b, i) => {
     if (b.every((s) => !s.trim())) return;
     const [nama = "", unit = "", kategori = "", bulan_mulai = "", bulan_berakhir = ""] = b;
     const h = periksa({ nama, unit, kategori, bulan_mulai, bulan_berakhir });
-    if ("alasan" in h) ditolak.push(`Baris ${i + 2}: ${h.alasan}`);
-    else if (dipakai.has(kunciNama(h.data)))
-      ditolak.push(`Baris ${i + 2}: ${h.data.nama} sudah ada`);
-    else {
-      dipakai.add(kunciNama(h.data));
-      sah.push(h.data);
+    if ("alasan" in h) return ditolak.push(`Baris ${i + 2}: ${h.alasan}`);
+    const lalu = riwayat.get(namaKunci(h.data.nama)) ?? [];
+    const bentrok = lalu.find((r) => bertabrakan(r, h.data));
+    if (bentrok) {
+      return ditolak.push(
+        `Baris ${i + 2}: periode ${h.data.nama} bertabrakan dengan penempatan di ${bentrok.unit}`,
+      );
     }
+    riwayat.set(namaKunci(h.data.nama), [...lalu, h.data]);
+    sah.push(h.data);
   });
   return { sah, ditolak };
 }

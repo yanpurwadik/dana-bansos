@@ -1,3 +1,4 @@
+import { bulanSebelum, ikutPenempatan } from "@/lib/domain/penempatan";
 import { describe, expect, it } from "vitest";
 import { JUDUL_CSV, periksaImpor } from "@/lib/domain/pegawai";
 import { tarifBerlaku } from "@/lib/domain/tarif";
@@ -11,7 +12,7 @@ describe("impor pegawai", () => {
       "budi; s.e.;HO;Pegawai;2027-01;",
       '"Budi; S.E.";HO;Pegawai;2027-01;',
     ].join("\r\n");
-    const { sah, ditolak } = periksaImpor(csv, new Set());
+    const { sah, ditolak } = periksaImpor(csv, []);
     expect(sah).toEqual([
       {
         nama: "Budi; S.E.",
@@ -23,7 +24,7 @@ describe("impor pegawai", () => {
     ]);
     expect(ditolak).toHaveLength(3);
     expect(ditolak[0]).toContain("Gudang");
-    expect(ditolak[2]).toContain("sudah ada");
+    expect(ditolak[2]).toContain("bertabrakan");
   });
 });
 
@@ -36,5 +37,41 @@ describe("tarif", () => {
     expect(tarifBerlaku(t, "Pegawai", "2027-12")).toBe(50000);
     expect(tarifBerlaku(t, "Pegawai", "2028-01")).toBe(60000);
     expect(tarifBerlaku(t, "Eselon I", "2028-01")).toBeNull();
+  });
+});
+
+describe("mutasi", () => {
+  const lina = {
+    id: "L",
+    nama: "Lina",
+    riwayat: [
+      {
+        unit: "Inspektorat IV",
+        kategori: "Eselon II",
+        bulan_mulai: "2024-01",
+        bulan_berakhir: "2024-12",
+      },
+      { unit: "Keuangan", kategori: "Eselon II", bulan_mulai: "2025-01", bulan_berakhir: "" },
+    ],
+  };
+
+  it("menentukan unit iuran dari bulan iuran", () => {
+    const h = ikutPenempatan(
+      [
+        { jenis: "iuran", pegawai_id: "L", tahun_iuran: 2024, bulan_iuran: 12, unit: "x" },
+        { jenis: "iuran", pegawai_id: "L", tahun_iuran: 2025, bulan_iuran: 1, unit: "x" },
+      ],
+      [lina],
+    );
+    expect(h.map((b) => b.unit)).toEqual(["Inspektorat IV", "Keuangan"]);
+  });
+
+  it("menerima nama yang sama untuk periode yang tidak bertabrakan", () => {
+    const csv = `${JUDUL_CSV}\nLina;Inspektorat IV;Eselon II;2024-01;2024-12\nLina;Keuangan;Eselon II;2025-01;`;
+    expect(periksaImpor(csv, []).sah).toHaveLength(2);
+  });
+
+  it("menghitung bulan sebelum", () => {
+    expect(bulanSebelum("2025-01")).toBe("2024-12");
   });
 });

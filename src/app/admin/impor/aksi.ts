@@ -5,6 +5,7 @@ import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
 import { tabel, tambah, ubah } from "@/lib/data/repo";
+import { daftarOrang } from "@/lib/data/orang";
 import { saldoKini } from "@/lib/data/saldo";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { bacaNilai, periksaImporLama, type Sasaran } from "@/lib/domain/impor";
@@ -37,7 +38,7 @@ export async function imporLama(_: Hasil, f: FormData): Promise<Hasil> {
   const awal = (await tabel("SaldoAwal", { segar: true }))[0];
   if (!awal) return { pesan: "Isi saldo awal dahulu." };
   const { sah, salah, dilewati } = periksaImporLama(sasaran, await berkas.text(), {
-    pegawai: await tabel("Pegawai"),
+    pegawai: await daftarOrang(),
     ada: await tabel(sasaran),
     kini: hariIni(),
     mulai: String(awal.tanggal),

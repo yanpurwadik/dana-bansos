@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { GalatGoogle } from "@/lib/google/client";
 import { SKEMA } from "@/lib/google/skema";
 import { sheets } from "./sheets";
 
@@ -20,12 +21,35 @@ function kolom(nama: string): string[] {
   return k;
 }
 
+/** Membuat sheet yang ditambahkan oleh versi aplikasi yang lebih baru. */
+async function buatSheetBaru(nama: string[]) {
+  const info = await sheets<{ sheets: { properties: { title: string } }[] }>(
+    "?fields=sheets.properties.title",
+  );
+  const ada = new Set(info.sheets.map((s) => s.properties.title));
+  for (const title of nama.filter((n) => !ada.has(n))) {
+    await sheets(":batchUpdate", {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title } } }] }),
+    });
+    await sheets(`/values/${title}!A1?valueInputOption=RAW`, {
+      method: "PUT",
+      body: JSON.stringify({ values: [SKEMA[title]] }),
+    });
+  }
+}
+
 async function bacaSemua(segar: boolean): Promise<Isi> {
   if (!segar && cache && Date.now() - cache.waktu < UMUR_CACHE) return cache.isi;
   const nama = Object.keys(SKEMA);
   const q = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE" });
   nama.forEach((n) => q.append("ranges", n));
-  const data = await sheets<{ valueRanges: { values?: Nilai[][] }[] }>(`/values:batchGet?${q}`);
+  const ambil = () => sheets<{ valueRanges: { values?: Nilai[][] }[] }>(`/values:batchGet?${q}`);
+  const data = await ambil().catch(async (e) => {
+    if (!(e instanceof GalatGoogle) || e.status !== 400) throw e;
+    await buatSheetBaru(nama);
+    return ambil();
+  });
   const isi: Isi = Object.fromEntries(nama.map((n, i) => [n, data.valueRanges[i].values ?? []]));
   cache = { isi, waktu: Date.now() };
   return isi;

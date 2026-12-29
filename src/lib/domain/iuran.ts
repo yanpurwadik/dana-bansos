@@ -1,3 +1,4 @@
+import { penempatanPada, type Orang } from "./penempatan";
 import { tarifBerlaku, type Tarif } from "./tarif";
 
 export const BULAN = [
@@ -20,17 +21,8 @@ export const hariIni = () =>
 
 export const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
-export type Anggota = {
-  id: string;
-  nama: string;
-  unit: string;
-  kategori: string;
-  bulan_mulai: string;
-  bulan_berakhir: string;
-};
-
 type Permintaan = {
-  pegawai: Anggota;
+  pegawai: Orang;
   tahun: number;
   awal: number;
   akhir: number;
@@ -53,18 +45,16 @@ export function susunIuran(p: Permintaan) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.tanggal) || p.tanggal > p.kini) {
     return tolak("Tanggal terima tidak boleh kosong atau di masa depan.");
   }
-  const baris: { tahun_iuran: number; bulan_iuran: number; nilai: number }[] = [];
+  const baris: { tahun_iuran: number; bulan_iuran: number; nilai: number; unit: string }[] = [];
   for (let b = p.awal; b <= p.akhir; b++) {
     const bulan = `${p.tahun}-${String(b).padStart(2, "0")}`;
     const label = `${BULAN[b - 1]} ${p.tahun}`;
-    const { bulan_mulai, bulan_berakhir } = p.pegawai;
-    if (bulan < bulan_mulai || (bulan_berakhir && bulan > bulan_berakhir)) {
-      return tolak(`${label} di luar masa iuran pegawai ini.`);
-    }
+    const r = penempatanPada(p.pegawai.riwayat, bulan);
+    if (!r) return tolak(`${label} di luar masa iuran pegawai ini.`);
     if (p.sudah.has(b)) return tolak(`Iuran ${label} sudah dibayar.`);
-    const nilai = tarifBerlaku(p.tarif, p.pegawai.kategori, bulan);
+    const nilai = tarifBerlaku(p.tarif, r.kategori, bulan);
     if (nilai === null) return tolak(`Tarif untuk ${label} belum diatur.`);
-    baris.push({ tahun_iuran: p.tahun, bulan_iuran: b, nilai });
+    baris.push({ tahun_iuran: p.tahun, bulan_iuran: b, nilai, unit: r.unit });
   }
   return { baris, alasan: undefined };
 }

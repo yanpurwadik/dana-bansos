@@ -1,21 +1,16 @@
 import { wajibAkses } from "@/lib/auth/pengguna";
-import { tabel, type Baris } from "@/lib/data/repo";
+import { daftarOrang } from "@/lib/data/orang";
+import type { Penempatan } from "@/lib/domain/penempatan";
+import { tabel } from "@/lib/data/repo";
 import { JUDUL_CSV, KATEGORI } from "@/lib/domain/pegawai";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
-import { impor, simpan, tambahTarif } from "./aksi";
+import { hapusPenempatan, impor, simpan, tambahTarif } from "./aksi";
 import { Formulir } from "./Formulir";
 
-function Isian({ p }: { p?: Baris }) {
+function Isian({ p, nama }: { p?: Penempatan; nama?: boolean }) {
   return (
     <>
-      <input type="hidden" name="id" value={p?.id ?? ""} />
-      <input
-        name="nama"
-        aria-label="Nama"
-        placeholder="Nama"
-        defaultValue={p?.nama}
-        required
-      />{" "}
+      {nama && <input name="nama" aria-label="Nama" placeholder="Nama" required />}{" "}
       <select name="unit" aria-label="Unit" defaultValue={p?.unit}>
         {UNIT_PEGAWAI.map((u) => (
           <option key={u}>{u}</option>
@@ -43,10 +38,10 @@ export default async function DataPegawai({
 }) {
   await wajibAkses("admin");
   const { unit = UNIT_PEGAWAI[0] } = await searchParams;
-  const semua = await tabel("Pegawai");
+  const semua = await daftarOrang();
   const daftar = semua
-    .filter((p) => p.unit === unit)
-    .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+    .filter((o) => o.riwayat.some((r) => r.unit === unit))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
   const tarif = await tabel("Tarif");
   const contoh = `data:text/csv;charset=utf-8,${encodeURIComponent(`${JUDUL_CSV}\nContoh Nama;HO;Pegawai;2027-01;\n`)}`;
 
@@ -67,7 +62,7 @@ export default async function DataPegawai({
 
       <h2>Tambah satu pegawai</h2>
       <Formulir aksi={simpan} tombol="Tambah">
-        <Isian />
+        <Isian nama />
       </Formulir>
 
       <h2>Daftar per unit</h2>
@@ -80,13 +75,38 @@ export default async function DataPegawai({
         <button type="submit">Tampilkan</button>
       </form>
       {daftar.length === 0 && <p>Belum ada pegawai di unit ini.</p>}
-      {daftar.map((p) => (
-        <details key={String(p.id)}>
+      {daftar.map((o) => (
+        <details key={o.id}>
           <summary>
-            {p.nama} ({p.kategori})
+            {o.nama} (sekarang/terakhir: {o.riwayat.at(-1)?.unit})
           </summary>
-          <Formulir aksi={simpan} tombol="Simpan">
-            <Isian p={p} />
+          <h3>Riwayat penempatan</h3>
+          {o.riwayat.map((r, i) => (
+            <div key={r.id ?? i}>
+              <p>
+                {r.unit}, {r.kategori}, {r.bulan_mulai} s.d. {r.bulan_berakhir || "sekarang"}
+              </p>
+              {r.id && r.id !== o.id && (
+                <>
+                  <Formulir aksi={simpan} tombol="Koreksi">
+                    <input type="hidden" name="pegawai_id" value={o.id} />
+                    <input type="hidden" name="id" value={r.id} />
+                    <Isian p={r} />
+                  </Formulir>
+                  <Formulir aksi={hapusPenempatan} tombol="Hapus penempatan">
+                    <input type="hidden" name="id" value={r.id} />
+                    <label>
+                      <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus
+                    </label>
+                  </Formulir>
+                </>
+              )}
+            </div>
+          ))}
+          <h3>Mutasi</h3>
+          <Formulir aksi={simpan} tombol="Simpan mutasi">
+            <input type="hidden" name="pegawai_id" value={o.id} />
+            <Isian />
           </Formulir>
         </details>
       ))}

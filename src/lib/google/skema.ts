@@ -6,6 +6,15 @@ export const SKEMA: Record<string, string[]> = {
   Pengguna: ["id", "nama", "username", "password_hash", "peran", "unit", "aktif"],
   Unit: ["id", "nama", "aktif"],
   Pegawai: ["id", "nama", "unit", "kategori", "bulan_mulai", "bulan_berakhir"],
+  Penempatan: [
+    "id",
+    "pegawai_id",
+    "unit",
+    "kategori",
+    "bulan_mulai",
+    "bulan_berakhir",
+    "dihapus_pada",
+  ],
   Tarif: ["id", "kategori", "nominal", "berlaku_sejak"],
   Penerimaan: [
     "id",
