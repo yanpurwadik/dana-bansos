@@ -117,3 +117,7 @@ thead th {
   height: 0.9rem;
   background: var(--aksen);
 }
+
+tfoot {
+  font-weight: 600;
+}

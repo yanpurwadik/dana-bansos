@@ -37,19 +37,32 @@ export function RekapUnit({ kas }: { kas: Kas }) {
   );
 }
 
-export function RekapBulanan({ kas }: { kas: Kas }) {
-  const semua = {
-    unit: "Jumlah",
-    masuk: jumlahBulan(kas, "masuk"),
-    keluar: jumlahBulan(kas, "keluar"),
-  };
+/** Penerimaan per unit; pengeluaran dari satu pintu sehingga hanya ditampilkan totalnya. */
+export function RekapBulanan({
+  kas,
+  saldoAwal,
+  bulanTerakhir,
+}: {
+  kas: Kas;
+  saldoAwal: number;
+  bulanTerakhir: number;
+}) {
+  const masuk = jumlahBulan(kas, "masuk");
+  const keluar = jumlahBulan(kas, "keluar");
+  const saldo = masuk.map(
+    (_, i) => saldoAwal + total(masuk.slice(0, i + 1)) - total(keluar.slice(0, i + 1)),
+  );
+  const bawah = [
+    ["Total penerimaan", masuk],
+    ["Total pengeluaran", keluar],
+  ] as const;
+
   return (
     <div className="gulir">
       <table>
         <thead>
           <tr>
             <th>Unit/Timja</th>
-            <th>Kas</th>
             {BULAN.map((b) => (
               <th key={b}>{b.slice(0, 3)}</th>
             ))}
@@ -57,21 +70,40 @@ export function RekapBulanan({ kas }: { kas: Kas }) {
           </tr>
         </thead>
         <tbody>
-          {[...kas, semua].flatMap((k) =>
-            (["masuk", "keluar"] as const).map((arah) => (
-              <tr key={`${k.unit}-${arah}`}>
-                <td>{k.unit}</td>
-                <td>{arah === "masuk" ? "Masuk" : "Keluar"}</td>
-                {k[arah].map((n, i) => (
-                  <td key={i} className="angka">
-                    {angka(n)}
-                  </td>
-                ))}
-                <td className="angka">{angka(total(k[arah]))}</td>
-              </tr>
-            )),
-          )}
+          {kas.map((k) => (
+            <tr key={k.unit}>
+              <td>{k.unit}</td>
+              {k.masuk.map((n, i) => (
+                <td key={i} className="angka">
+                  {angka(n)}
+                </td>
+              ))}
+              <td className="angka">{angka(total(k.masuk))}</td>
+            </tr>
+          ))}
         </tbody>
+        <tfoot>
+          {bawah.map(([label, data]) => (
+            <tr key={label}>
+              <th>{label}</th>
+              {data.map((n, i) => (
+                <td key={i} className="angka">
+                  {angka(n)}
+                </td>
+              ))}
+              <td className="angka">{angka(total(data))}</td>
+            </tr>
+          ))}
+          <tr>
+            <th>Saldo akhir bulan</th>
+            {saldo.map((n, i) => (
+              <td key={i} className="angka">
+                {i < bulanTerakhir ? n.toLocaleString("id-ID") : "-"}
+              </td>
+            ))}
+            <td className="angka">{(saldo[11] ?? saldoAwal).toLocaleString("id-ID")}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

@@ -78,7 +78,12 @@ export default async function Beranda({
       <h2>Rekap per unit/Timja</h2>
       <RekapUnit kas={kas} />
       <h2>Rekap kas per bulan</h2>
-      <RekapBulanan kas={kas} />
+      <p>Saldo awal tahun: {rupiah(r.saldoAwal)}</p>
+      <RekapBulanan
+        kas={kas}
+        saldoAwal={r.saldoAwal}
+        bulanTerakhir={tahun < kini ? 12 : tahun > kini ? 0 : Number(hariIni().slice(5, 7))}
+      />
 
       <h2>Iuran pegawai menurut bulan iuran</h2>
       {iuran.length === 0 ? (
