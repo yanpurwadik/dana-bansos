@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Batang, Garis } from "@/components/Grafik";
+import { RekapBulanan, RekapUnit } from "@/components/Rekap";
 import { tabel } from "@/lib/data/repo";
 import { daftarOrang } from "@/lib/data/orang";
 import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
 import { ikutPenempatan } from "@/lib/domain/penempatan";
-import { ringkasTahun, tabelIuran } from "@/lib/domain/rekap";
+import { perJenis, rekapKas, ringkasTahun, tabelIuran, total } from "@/lib/domain/rekap";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +18,11 @@ export default async function Beranda({
   const kini = hariIni().slice(0, 4);
   const { tahun = kini, unit = "" } = await searchParams;
   const masuk = await tabel("Penerimaan");
-  const r = ringkasTahun(tahun, await tabel("SaldoAwal"), masuk, await tabel("Pengeluaran"));
-  const iuran = tabelIuran(tahun, ikutPenempatan(masuk, await daftarOrang())).filter(
-    (b) => !unit || b.unit === unit,
-  );
+  const keluar = await tabel("Pengeluaran");
+  const r = ringkasTahun(tahun, await tabel("SaldoAwal"), masuk, keluar);
+  const efektif = ikutPenempatan(masuk, await daftarOrang());
+  const kas = rekapKas(tahun, efektif, keluar, [...UNIT_PEGAWAI, "Bank"]);
+  const iuran = tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit);
   const daftarTahun = [
     ...new Set([kini, tahun, ...masuk.map((b) => String(b.tanggal_terima).slice(0, 4))]),
     ...masuk.map((b) => String(b.tahun_iuran)),
@@ -58,6 +61,24 @@ export default async function Beranda({
           </div>
         ))}
       </dl>
+
+      <h2>Penerimaan per unit/Timja</h2>
+      <Batang data={kas.map((k) => [k.unit, total(k.masuk)] as const)} />
+      <h2>Pengeluaran per jenis</h2>
+      <Batang data={perJenis(tahun, keluar)} />
+      <h2>Pengeluaran per bulan</h2>
+      <Garis data={BULAN.map((_, i) => total(kas.map((k) => k.keluar[i])))} />
+      <h2>Neraca penerimaan dan pengeluaran</h2>
+      <Batang
+        data={[
+          ["Penerimaan", r.penerimaan],
+          ["Pengeluaran", r.pengeluaran],
+        ]}
+      />
+      <h2>Rekap per unit/Timja</h2>
+      <RekapUnit kas={kas} />
+      <h2>Rekap kas per bulan</h2>
+      <RekapBulanan kas={kas} />
 
       <h2>Iuran pegawai menurut bulan iuran</h2>
       {iuran.length === 0 ? (

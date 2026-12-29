@@ -36,3 +36,34 @@ export function tabelIuran(tahun: string, penerimaan: Baris[]) {
     (a, b) => a.unit.localeCompare(b.unit) || a.nama.localeCompare(b.nama),
   );
 }
+
+const nol = () => Array<number>(12).fill(0);
+export const total = (a: number[]) => a.reduce((t, n) => t + n, 0);
+
+/** Basis kas: per unit, per bulan transaksi. Semua grafik dan rekap memakai angka ini. */
+export function rekapKas(tahun: string, masuk: Baris[], keluar: Baris[], units: readonly string[]) {
+  const baris = units.map((unit) => ({ unit, masuk: nol(), keluar: nol() }));
+  const isi = (data: Baris[], kolom: string, arah: "masuk" | "keluar") => {
+    for (const b of data) {
+      const tanggal = String(b[kolom]);
+      if (!tanggal.startsWith(`${tahun}-`)) continue;
+      let r = baris.find((x) => x.unit === b.unit);
+      // Unit yang tidak dikenal tetap ditampilkan agar total tidak berbeda.
+      if (!r)
+        baris.push((r = { unit: String(b.unit || "Tanpa unit"), masuk: nol(), keluar: nol() }));
+      r[arah][Number(tanggal.slice(5, 7)) - 1] += Number(b.nilai) || 0;
+    }
+  };
+  isi(masuk, "tanggal_terima", "masuk");
+  isi(keluar, "tanggal", "keluar");
+  return baris;
+}
+
+export function perJenis(tahun: string, keluar: Baris[]) {
+  const hasil = new Map<string, number>();
+  for (const b of keluar) {
+    if (!String(b.tanggal).startsWith(`${tahun}-`)) continue;
+    hasil.set(String(b.jenis), (hasil.get(String(b.jenis)) ?? 0) + (Number(b.nilai) || 0));
+  }
+  return [...hasil].sort((a, b) => b[1] - a[1]);
+}

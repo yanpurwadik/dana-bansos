@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ringkasTahun, tabelIuran } from "@/lib/domain/rekap";
+import { perJenis, rekapKas, ringkasTahun, tabelIuran, total } from "@/lib/domain/rekap";
 
 const awal = [{ tanggal: "2025-01-01", nilai: 1000 }];
 const masuk = [
@@ -28,5 +28,16 @@ describe("rekap", () => {
   it("menaruh iuran di muka pada tahun iurannya", () => {
     expect(tabelIuran("2027", masuk)[0].bulan[0]).toBe(500);
     expect(tabelIuran("2026", masuk)).toEqual([]);
+  });
+});
+
+describe("rekap kas", () => {
+  it("total rekap sama dengan kartu angka", () => {
+    const kas = rekapKas("2027", masuk, keluar, ["HO"]);
+    expect(total(kas.flatMap((k) => k.keluar))).toBe(200);
+    expect(kas[1].unit).toBe("Tanpa unit");
+    expect(perJenis("2027", [{ tanggal: "2027-01-01", jenis: "Kedukaan", nilai: 5 }])).toEqual([
+      ["Kedukaan", 5],
+    ]);
   });
 });
