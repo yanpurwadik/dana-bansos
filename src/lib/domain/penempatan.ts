@@ -28,7 +28,9 @@ export function susunOrang(pegawai: Baris[], penempatan: Baris[]): Orang[] {
   return pegawai.map((p) => {
     const riwayat = penempatan.filter((r) => r.pegawai_id === p.id) as unknown as Penempatan[];
     // Data yang dibuat sebelum ada riwayat menyimpan unit langsung di sheet Pegawai.
-    const lama = !riwayat.length && p.unit ? [p as unknown as Penempatan] : [];
+    const asal = p as unknown as Penempatan;
+    // Tetap dipakai selama belum digantikan riwayat pada periode yang sama.
+    const lama = p.unit && !riwayat.some((r) => bertabrakan(r, asal)) ? [asal] : [];
     return {
       id: String(p.id),
       nama: String(p.nama),

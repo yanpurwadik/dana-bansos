@@ -79,7 +79,8 @@ export async function simpan(_: Hasil, f: FormData): Promise<Hasil> {
     }
     const { unit, kategori, bulan_mulai, bulan_berakhir } = h.data;
     const isian = { unit, kategori, bulan_mulai, bulan_berakhir };
-    if (id) await ubah("Penempatan", id, isian);
+    if (id === lama.id) await tambahPenempatan(lama.id, h.data);
+    else if (id) await ubah("Penempatan", id, isian);
     else {
       if (terbuka?.id && terbuka.id !== lama.id) {
         await ubah("Penempatan", terbuka.id, { bulan_berakhir: bulanSebelum(bulan_mulai) });

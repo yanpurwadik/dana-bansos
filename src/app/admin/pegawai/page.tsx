@@ -86,19 +86,21 @@ export default async function DataPegawai({
               <p>
                 {r.unit}, {r.kategori}, {r.bulan_mulai} s.d. {r.bulan_berakhir || "sekarang"}
               </p>
-              {r.id && r.id !== o.id && (
+              {r.id && (
                 <>
                   <Formulir aksi={simpan} tombol="Koreksi">
                     <input type="hidden" name="pegawai_id" value={o.id} />
                     <input type="hidden" name="id" value={r.id} />
                     <Isian p={r} />
                   </Formulir>
-                  <Formulir aksi={hapusPenempatan} tombol="Hapus penempatan">
-                    <input type="hidden" name="id" value={r.id} />
-                    <label>
-                      <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus
-                    </label>
-                  </Formulir>
+                  {r.id !== o.id && (
+                    <Formulir aksi={hapusPenempatan} tombol="Hapus penempatan">
+                      <input type="hidden" name="id" value={r.id} />
+                      <label>
+                        <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus
+                      </label>
+                    </Formulir>
+                  )}
                 </>
               )}
             </div>
