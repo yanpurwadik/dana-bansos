@@ -13,7 +13,7 @@ export function Speedometer({
   persen: number | null;
 }) {
   const isi = Math.min(100, persen ?? 0);
-  const warna = isi < 50 ? "#c0392b" : isi < 80 ? "#d39e00" : "#1e8449";
+  const warna = isi < 50 ? "var(--maroon)" : isi < 80 ? "var(--emas)" : "var(--alpukat)";
   const teks =
     persen === null
       ? "Belum ada data"

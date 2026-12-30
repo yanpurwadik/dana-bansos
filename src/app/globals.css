@@ -1,9 +1,14 @@
 :root {
-  color-scheme: light dark;
-  --latar: light-dark(#f5f8f7, #0f1b1a);
-  --teks: light-dark(#14302c, #e3efec);
-  --garis: light-dark(#b9cfca, #2e4a46);
-  --aksen: light-dark(#0b6b5d, #6fd3bf);
+  color-scheme: light;
+  --biru-tua: #1f3a8a;
+  --biru-langit: #1499dc;
+  --alpukat: #5f7d14;
+  --emas: #d9a514;
+  --maroon: #7f1d2d;
+  --latar: #fff;
+  --teks: #1c2233;
+  --garis: #cfe3f3;
+  --aksen: var(--biru-tua);
 }
 
 body {
@@ -48,19 +53,6 @@ ul {
 li {
   border-bottom: 1px solid var(--garis);
   padding-block: 0.4rem;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--garis);
-}
-
-nav form {
-  margin-left: auto;
 }
 
 a {
@@ -152,15 +144,6 @@ summary {
     padding: 1rem 0.75rem;
   }
 
-  nav {
-    gap: 0.75rem;
-    font-size: 0.9rem;
-  }
-
-  nav form {
-    margin-left: 0;
-  }
-
   input:not([type="checkbox"]),
   select {
     box-sizing: border-box;
@@ -174,5 +157,147 @@ summary {
   .batang .jalur {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+
+.atas {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 3px solid var(--emas);
+}
+
+.merek {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--biru-tua);
+  text-decoration: none;
+}
+
+.atas nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1.1rem;
+  margin-left: auto;
+}
+
+.atas nav a,
+.atas .masuk {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--biru-tua);
+}
+
+.atas nav a:hover,
+.atas .masuk:hover {
+  color: var(--biru-langit);
+}
+
+.atas nav a[aria-current="page"] {
+  color: var(--maroon);
+}
+
+.atas form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--biru-langit);
+  outline-offset: 2px;
+}
+
+button {
+  background: var(--biru-tua);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+}
+
+button:hover {
+  background: var(--maroon);
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+h1,
+h2 {
+  color: var(--biru-tua);
+}
+
+h2 {
+  border-left: 5px solid var(--alpukat);
+  padding-left: 0.5rem;
+}
+
+thead th {
+  background: #e6f4fc;
+  color: var(--biru-tua);
+}
+
+dl {
+  border: 0;
+  padding: 0;
+}
+
+dl > div {
+  border: 1px solid var(--garis);
+  border-top: 5px solid var(--biru-tua);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+dl > div:nth-child(2) {
+  border-top-color: var(--alpukat);
+}
+
+dl > div:nth-child(3) {
+  border-top-color: var(--maroon);
+}
+
+dl > div:nth-child(4) {
+  border-top-color: var(--emas);
+}
+
+.jalur span {
+  background: var(--biru-langit);
+}
+
+/* Di layar sempit menu menjadi satu baris yang bisa digeser agar bilah atas tetap pendek. */
+@media (max-width: 48rem) {
+  .atas {
+    justify-content: space-between;
+  }
+
+  .merek {
+    font-size: 1rem;
+  }
+
+  .atas nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .atas form span {
+    display: none;
   }
 }

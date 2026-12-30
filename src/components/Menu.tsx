@@ -1,27 +1,47 @@
+import Image from "next/image";
 import Link from "next/link";
-import { bolehBuka } from "@/lib/auth/inti";
+import { bolehBuka, type Area } from "@/lib/auth/inti";
 import { penggunaSaatIni } from "@/lib/auth/pengguna";
+import { Tautan } from "./Tautan";
+
+const MENU: [string, string, Area?][] = [
+  ["/", "Beranda"],
+  ["/rincian", "Rincian"],
+  ["/penerimaan", "Penerimaan", "penerimaan"],
+  ["/penyaluran", "Penyaluran", "penyaluran"],
+  ["/admin/pegawai", "Data pegawai", "admin"],
+  ["/admin/impor", "Data lama", "admin"],
+  ["/admin/nilai", "Nominal", "admin"],
+  ["/admin/akun", "Akun", "admin"],
+  ["/admin/log", "Log", "admin"],
+];
 
 export async function Menu() {
   const p = await penggunaSaatIni();
   return (
-    <nav>
-      <Link href="/">Beranda</Link>
-      <Link href="/rincian">Rincian</Link>
-      {p && bolehBuka(p.peran, p.unit, "penerimaan") && <Link href="/penerimaan">Penerimaan</Link>}
-      {p && bolehBuka(p.peran, p.unit, "penyaluran") && <Link href="/penyaluran">Penyaluran</Link>}
-      {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/pegawai">Data pegawai</Link>}
-      {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/impor">Data lama</Link>}
-      {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/nilai">Nominal</Link>}
-      {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/akun">Akun</Link>}
-      {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/log">Log</Link>}
+    <header className="atas">
+      <Link href="/" className="merek">
+        <Image src="/logo-kkp.png" alt="Logo KKP" width={54} height={48} priority />
+        <span>Bansos Itjen KKP</span>
+      </Link>
+      <nav aria-label="Menu utama">
+        {MENU.filter(([, , area]) => !area || (p && bolehBuka(p.peran, p.unit, area))).map(
+          ([href, label]) => (
+            <Tautan key={href} href={href}>
+              {label}
+            </Tautan>
+          ),
+        )}
+      </nav>
       {p ? (
         <form method="post" action="/api/logout">
           <span>{p.nama}</span> <button type="submit">Keluar</button>
         </form>
       ) : (
-        <Link href="/login">Masuk petugas</Link>
+        <Link href="/login" className="masuk">
+          Masuk petugas
+        </Link>
       )}
-    </nav>
+    </header>
   );
 }

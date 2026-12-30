@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dana Bansos",
+  title: "Bansos Itjen KKP",
   description: "Iuran dan penyaluran dana bantuan sosial pegawai",
   robots: { index: false, follow: false },
 };
