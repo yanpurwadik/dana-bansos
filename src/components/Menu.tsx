@@ -7,6 +7,7 @@ export async function Menu() {
   return (
     <nav>
       <Link href="/">Beranda</Link>
+      <Link href="/rincian">Rincian</Link>
       {p && bolehBuka(p.peran, p.unit, "penerimaan") && <Link href="/penerimaan">Penerimaan</Link>}
       {p && bolehBuka(p.peran, p.unit, "penyaluran") && <Link href="/penyaluran">Penyaluran</Link>}
       {p && bolehBuka(p.peran, p.unit, "admin") && <Link href="/admin/pegawai">Data pegawai</Link>}
