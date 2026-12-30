@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Speedometer } from "@/components/Speedometer";
+import { kekuatanDonasi } from "@/lib/domain/kapasitas";
+import type { Tarif } from "@/lib/domain/tarif";
 import { Batang, Garis } from "@/components/Grafik";
 import { RekapBulanan, RekapUnit } from "@/components/Rekap";
 import { tabel } from "@/lib/data/repo";
@@ -20,7 +23,10 @@ export default async function Beranda({
   const masuk = await tabel("Penerimaan");
   const keluar = await tabel("Pengeluaran");
   const r = ringkasTahun(tahun, await tabel("SaldoAwal"), masuk, keluar);
-  const efektif = ikutPenempatan(masuk, await daftarOrang());
+  const orang = await daftarOrang();
+  const efektif = ikutPenempatan(masuk, orang);
+  const tarif = (await tabel("Tarif")) as unknown as Tarif[];
+  const kekuatan = kekuatanDonasi(tahun, UNIT_PEGAWAI, orang, tarif, efektif);
   const kas = rekapKas(tahun, efektif, keluar, [...UNIT_PEGAWAI, "Bank"]);
   const iuran = tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit);
   const daftarTahun = [
@@ -62,6 +68,15 @@ export default async function Beranda({
         ))}
       </dl>
 
+      <h2>Kekuatan donasi {tahun}</h2>
+      <p>Iuran untuk tahun {tahun} dibandingkan dengan iuran penuh seluruh pegawai unit.</p>
+      <div className="speedometer">
+        {kekuatan
+          .filter((k) => !unit || k.unit === unit)
+          .map((k) => (
+            <Speedometer key={k.unit} {...k} />
+          ))}
+      </div>
       <h2>Penerimaan per unit/Timja</h2>
       <Batang data={kas.map((k) => [k.unit, total(k.masuk)] as const)} />
       <h2>Pengeluaran per jenis</h2>
