@@ -5,8 +5,8 @@ describe("hak akses", () => {
   it("mengikuti tabel peran", () => {
     expect(bolehBuka("operator", "HO", "penerimaan")).toBe(true);
     expect(bolehBuka("operator", "HO", "penyaluran")).toBe(false);
-    expect(bolehBuka("operator", "Bank", "penyaluran")).toBe(true);
-    expect(bolehBuka("bendahara", "", "penerimaan")).toBe(false);
+    expect(bolehBuka("operator", "Bank", "penyaluran")).toBe(false);
+    expect(bolehBuka("bendahara", "", "penerimaan")).toBe(true);
     expect(bolehBuka("bendahara", "", "admin")).toBe(false);
     expect(bolehBuka("admin", "", "admin")).toBe(true);
   });

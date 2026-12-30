@@ -33,7 +33,7 @@ export default async function Penerimaan({
   return (
     <main>
       <h1>Penerimaan</h1>
-      {p.unit !== "Bank" && (
+      {p.peran !== "bendahara" && (
         <>
           <h2>Iuran</h2>
           {pegawai.length === 0 ? (
@@ -43,6 +43,7 @@ export default async function Penerimaan({
               pegawai={pegawai}
               tarif={(await tabel("Tarif")) as unknown as Tarif[]}
               lunas={lunas}
+              unitSaya={p.peran === "operator" ? p.unit : undefined}
               kini={kini}
             />
           )}

@@ -2,6 +2,7 @@ import { Formulir } from "@/app/admin/pegawai/Formulir";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { tabel } from "@/lib/data/repo";
 import { saldoKini } from "@/lib/data/saldo";
+import { masihAktif } from "@/lib/domain/penempatan";
 import { daftarOrang } from "@/lib/data/orang";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { jenisDiizinkan } from "@/lib/domain/saldo";
@@ -38,7 +39,11 @@ export default async function Penyaluran({
       <FormSalur
         jenis={jenis.filter((j) => j in KATEGORI_OPSI)}
         tetap={nominalTetap(await tabel("NilaiBantuan"))}
-        pegawai={pegawai.map((x) => ({ id: x.id, label: `${x.nama} (${x.riwayat.at(-1)?.unit})` }))}
+        pegawai={pegawai.map((x) => ({
+          id: x.id,
+          aktif: masihAktif(x.riwayat, kini.slice(0, 7)),
+          label: `${x.nama} (${x.riwayat.at(-1)?.unit})`,
+        }))}
         kini={kini}
       />
 

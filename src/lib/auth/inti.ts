@@ -6,9 +6,8 @@ export type Area = "penerimaan" | "penyaluran" | "admin";
 
 export function bolehBuka(peran: Peran, unit: string, area: Area): boolean {
   if (peran === "admin") return true;
-  if (area === "penerimaan") return peran === "operator";
-  if (area === "penyaluran")
-    return peran === "bendahara" || (peran === "operator" && unit === "Bank");
+  if (area === "penerimaan") return peran === "operator" ? unit !== "Bank" : peran === "bendahara";
+  if (area === "penyaluran") return peran === "bendahara";
   return false;
 }
 

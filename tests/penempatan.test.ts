@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { susunOrang } from "@/lib/domain/penempatan";
+import { masihAktif, susunOrang } from "@/lib/domain/penempatan";
 
 describe("data pegawai versi lama", () => {
   const p = {
@@ -24,5 +24,17 @@ describe("data pegawai versi lama", () => {
       "Pegawai",
       "Eselon II",
     ]);
+  });
+});
+
+describe("pegawai aktif", () => {
+  const r = [
+    { unit: "HO", kategori: "Pegawai", bulan_mulai: "2024-01", bulan_berakhir: "2026-03" },
+  ];
+
+  it("menyembunyikan yang sudah keluar", () => {
+    expect(masihAktif(r, "2026-03")).toBe(true);
+    expect(masihAktif(r, "2026-04")).toBe(false);
+    expect(masihAktif(r, "2026-01", "PE")).toBe(false);
   });
 });

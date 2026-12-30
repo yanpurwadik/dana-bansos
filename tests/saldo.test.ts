@@ -7,8 +7,8 @@ describe("saldo", () => {
     expect(hitungSaldo([{ nilai: "500000" }], [], [])).toBe(500_000);
   });
 
-  it("membatasi Operator Bank pada biaya bank", () => {
-    expect(jenisDiizinkan({ peran: "operator", unit: "Bank" })).toHaveLength(4);
+  it("menyerahkan urusan bank kepada Bendahara", () => {
+    expect(jenisDiizinkan({ peran: "operator", unit: "Bank" })).toEqual([]);
     expect(jenisDiizinkan({ peran: "operator", unit: "HO" })).toEqual([]);
     expect(jenisDiizinkan({ peran: "bendahara", unit: "" })).toHaveLength(13);
   });

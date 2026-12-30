@@ -49,3 +49,9 @@ export function ikutPenempatan<T extends Baris>(baris: T[], orang: Orang[]): T[]
     return r ? { ...b, unit: r.unit } : b;
   });
 }
+
+/** Masih bertugas (di unit tersebut, bila disebut) pada bulan ini atau sesudahnya. */
+export const masihAktif = (riwayat: Penempatan[], bulanKini: string, unit?: string) =>
+  riwayat.some(
+    (r) => (!r.bulan_berakhir || r.bulan_berakhir >= bulanKini) && (!unit || r.unit === unit),
+  );

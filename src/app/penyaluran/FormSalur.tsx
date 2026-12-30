@@ -9,13 +9,14 @@ import { catatPenyaluran } from "./aksi";
 type Props = {
   jenis: string[];
   tetap: Nominal;
-  pegawai: { id: string; label: string }[];
+  pegawai: { id: string; label: string; aktif: boolean }[];
   kini: string;
 };
 
 function Isian({ jenis, tetap, pegawai, kini }: Props) {
   const [pilih, setPilih] = useState(jenis[0]);
   const [kode, setKode] = useState<string[]>([]);
+  const [semua, setSemua] = useState(false);
   const opsi = KATEGORI_OPSI[pilih];
 
   const centang = (k: string, ya: boolean) => {
@@ -53,12 +54,18 @@ function Isian({ jenis, tetap, pegawai, kini }: Props) {
             Penerima{" "}
             <select name="pegawai_id" required>
               <option value="">Pilih pegawai</option>
-              {pegawai.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.label}
-                </option>
-              ))}
+              {pegawai
+                .filter((x) => semua || x.aktif)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.label}
+                  </option>
+                ))}
             </select>
+          </label>{" "}
+          <label>
+            <input type="checkbox" checked={semua} onChange={(e) => setSemua(e.target.checked)} />{" "}
+            Tampilkan juga yang sudah keluar (purna bakti, pegawai meninggal)
           </label>
         </p>
       )}

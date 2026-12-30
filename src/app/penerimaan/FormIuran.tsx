@@ -2,13 +2,17 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { BULAN, rupiah } from "@/lib/domain/iuran";
-import { penempatanPada, type Orang } from "@/lib/domain/penempatan";
+import { masihAktif, penempatanPada, type Orang } from "@/lib/domain/penempatan";
 import { tarifBerlaku, type Tarif } from "@/lib/domain/tarif";
 import { bayarIuran } from "./aksi";
 
-type Props = { pegawai: Orang[]; tarif: Tarif[]; lunas: string[]; kini: string };
+type Props = { pegawai: Orang[]; tarif: Tarif[]; lunas: string[]; kini: string; unitSaya?: string };
 
-export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
+export function FormIuran({ pegawai, tarif, lunas, kini, unitSaya }: Props) {
+  const [semua, setSemua] = useState(false);
+  const daftar = semua
+    ? pegawai
+    : pegawai.filter((x) => masihAktif(x.riwayat, kini.slice(0, 7), unitSaya));
   const [pesan, kirim, sibuk] = useActionState(bayarIuran, "");
   const [id, setId] = useState("");
   const [tahun, setTahun] = useState(Number(kini.slice(0, 4)));
@@ -48,12 +52,18 @@ export function FormIuran({ pegawai, tarif, lunas, kini }: Props) {
           Pegawai{" "}
           <select name="pegawai_id" value={id} onChange={(e) => setId(e.target.value)} required>
             <option value="">Pilih pegawai</option>
-            {pegawai.map((x) => (
+            {daftar.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.nama} ({x.riwayat.at(-1)?.unit})
               </option>
             ))}
           </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" checked={semua} onChange={(e) => setSemua(e.target.checked)} />{" "}
+          Tampilkan juga yang sudah keluar atau pindah (untuk tunggakan)
         </label>
       </p>
       {p && (

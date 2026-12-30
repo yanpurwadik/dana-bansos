@@ -10,6 +10,7 @@ import type { Tarif } from "@/lib/domain/tarif";
 
 export async function bayarIuran(_: string, f: FormData): Promise<string> {
   const p = await wajibAkses("penerimaan");
+  if (p.peran === "bendahara") return "Iuran dicatat oleh Operator unit.";
   const id = String(f.get("pegawai_id") ?? "");
   const pegawai = (await daftarOrang(true)).find((o) => o.id === id);
   if (!pegawai) return "Pilih pegawai dahulu.";

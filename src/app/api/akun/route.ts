@@ -1,14 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { buatHash } from "@/lib/auth/inti";
 import { tabel, tambah } from "@/lib/data/repo";
-import { UNIT } from "@/lib/domain/unit";
+import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 import { sama } from "@/lib/google/state";
 
 const akun = [
   { username: "admin1", nama: "Administrator 1", peran: "admin", unit: "" },
   { username: "admin2", nama: "Administrator 2", peran: "admin", unit: "" },
   { username: "bendahara", nama: "Bendahara", peran: "bendahara", unit: "" },
-  ...UNIT.map((unit) => ({
+  ...UNIT_PEGAWAI.map((unit) => ({
     username: `op-${unit.toLowerCase().replace(/ /g, "-")}`,
     nama: `Operator ${unit}`,
     peran: "operator",

@@ -11,11 +11,15 @@ export async function POST(req: NextRequest) {
     .trim()
     .toLowerCase();
   const p = (await tabel("Pengguna")).find((b) => b.username === username && b.aktif === "ya");
-  if (!p || !cocokSandi(String(isian.get("sandi") ?? ""), String(p.password_hash))) {
+  if (
+    !p ||
+    (p.peran === "operator" && p.unit === "Bank") ||
+    !cocokSandi(String(isian.get("sandi") ?? ""), String(p.password_hash))
+  ) {
     await new Promise((r) => setTimeout(r, 800));
     return NextResponse.redirect(new URL("/login?gagal=1", req.url), 303);
   }
-  const area = (["admin", "penerimaan", "penyaluran"] as Area[]).find((a) =>
+  const area = (["admin", "penyaluran", "penerimaan"] as Area[]).find((a) =>
     bolehBuka(p.peran as Peran, String(p.unit), a),
   );
   const res = NextResponse.redirect(new URL(`/${area ?? ""}`, req.url), 303);

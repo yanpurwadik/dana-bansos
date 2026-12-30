@@ -6,6 +6,7 @@ describe("penerimaan", () => {
     expect(bolehKelola({ peran: "operator", unit: "HO" }, { unit: "HO" })).toBe(true);
     expect(bolehKelola({ peran: "operator", unit: "HO" }, { unit: "Bank" })).toBe(false);
     expect(bolehKelola({ peran: "bendahara", unit: "" }, { unit: "" })).toBe(false);
+    expect(bolehKelola({ peran: "bendahara", unit: "" }, { unit: "Bank" })).toBe(true);
     expect(bolehKelola({ peran: "admin", unit: "" }, { unit: "Bank" })).toBe(true);
   });
 

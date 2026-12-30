@@ -18,7 +18,8 @@ export async function penggunaSaatIni() {
   const id = token ? bacaSesi(token, kunciSesi()) : null;
   if (!id) return null;
   const p = (await tabel("Pengguna")).find((b) => b.id === id && b.aktif === "ya");
-  if (!p) return null;
+  // Akun operator "Bank" sudah dihapus; urusan bank ditangani Bendahara.
+  if (!p || (p.peran === "operator" && p.unit === "Bank")) return null;
   return { id, nama: String(p.nama), peran: p.peran as Peran, unit: String(p.unit) };
 }
 

@@ -17,8 +17,8 @@ export const BIAYA_BANK = [
 
 export const JENIS_BANTUAN = Object.keys(KATEGORI_OPSI).filter((j) => !BIAYA_BANK.includes(j));
 
-/** Bendahara dan Admin mencatat semua jenis; Operator Bank hanya biaya bank. */
+/** Bendahara dan Admin mencatat semua jenis; peran lain tidak mencatat pengeluaran. */
 export function jenisDiizinkan(p: { peran: string; unit: string }): string[] {
   if (p.peran === "admin" || p.peran === "bendahara") return [...JENIS_BANTUAN, ...BIAYA_BANK];
-  return p.peran === "operator" && p.unit === "Bank" ? BIAYA_BANK : [];
+  return [];
 }
