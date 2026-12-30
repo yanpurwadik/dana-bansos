@@ -10,6 +10,6 @@ describe("saldo", () => {
   it("menyerahkan urusan bank kepada Bendahara", () => {
     expect(jenisDiizinkan({ peran: "operator", unit: "Bank" })).toEqual([]);
     expect(jenisDiizinkan({ peran: "operator", unit: "HO" })).toEqual([]);
-    expect(jenisDiizinkan({ peran: "bendahara", unit: "" })).toHaveLength(13);
+    expect(jenisDiizinkan({ peran: "bendahara", unit: "" })).toHaveLength(9);
   });
 });

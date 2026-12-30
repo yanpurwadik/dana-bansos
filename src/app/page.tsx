@@ -28,6 +28,8 @@ export default async function Beranda({
   const tarif = (await tabel("Tarif")) as unknown as Tarif[];
   const kekuatan = kekuatanDonasi(tahun, UNIT_PEGAWAI, orang, tarif, efektif);
   const kas = rekapKas(tahun, efektif, keluar, [...UNIT_PEGAWAI, "Bank"]);
+  // Baris tanpa unit hanya berisi pengeluaran, jadi tidak perlu di tampilan penerimaan.
+  const kasUnit = kas.filter((k) => k.unit !== "Tanpa unit");
   const iuran = tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit);
   const daftarTahun = [
     ...new Set([kini, tahun, ...masuk.map((b) => String(b.tanggal_terima).slice(0, 4))]),
@@ -78,7 +80,7 @@ export default async function Beranda({
           ))}
       </div>
       <h2>Penerimaan per unit/Timja</h2>
-      <Batang data={kas.map((k) => [k.unit, total(k.masuk)] as const)} />
+      <Batang data={kasUnit.map((k) => [k.unit, total(k.masuk)] as const)} />
       <h2>Pengeluaran per jenis</h2>
       <Batang data={perJenis(tahun, keluar)} />
       <h2>Pengeluaran per bulan</h2>

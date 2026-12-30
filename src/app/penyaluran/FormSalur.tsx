@@ -3,7 +3,6 @@
 import { startTransition, useActionState, useState } from "react";
 import { rupiah } from "@/lib/domain/iuran";
 import { KATEGORI_OPSI, type Nominal } from "@/lib/domain/opsi";
-import { BIAYA_BANK } from "@/lib/domain/saldo";
 import { catatPenyaluran } from "./aksi";
 
 type Props = {
@@ -48,27 +47,25 @@ function Isian({ jenis, tetap, pegawai, kini }: Props) {
           </select>
         </label>
       </p>
-      {!BIAYA_BANK.includes(pilih) && (
-        <p>
-          <label>
-            Penerima{" "}
-            <select name="pegawai_id" required>
-              <option value="">Pilih pegawai</option>
-              {pegawai
-                .filter((x) => semua || x.aktif)
-                .map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.label}
-                  </option>
-                ))}
-            </select>
-          </label>{" "}
-          <label>
-            <input type="checkbox" checked={semua} onChange={(e) => setSemua(e.target.checked)} />{" "}
-            Tampilkan juga yang sudah keluar (purna bakti, pegawai meninggal)
-          </label>
-        </p>
-      )}
+      <p>
+        <label>
+          Penerima{pilih === "Lainnya" ? " (boleh kosong)" : ""}{" "}
+          <select name="pegawai_id" required={pilih !== "Lainnya"}>
+            <option value="">Pilih pegawai</option>
+            {pegawai
+              .filter((x) => semua || x.aktif)
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))}
+          </select>
+        </label>{" "}
+        <label>
+          <input type="checkbox" checked={semua} onChange={(e) => setSemua(e.target.checked)} />{" "}
+          Tampilkan juga yang sudah keluar (purna bakti, pegawai meninggal)
+        </label>
+      </p>
       <fieldset>
         <legend>Keterangan (tampil untuk umum)</legend>
         {opsi.map((o) => (

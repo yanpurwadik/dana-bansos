@@ -70,17 +70,19 @@ export function RekapBulanan({
           </tr>
         </thead>
         <tbody>
-          {kas.map((k) => (
-            <tr key={k.unit}>
-              <td>{k.unit}</td>
-              {k.masuk.map((n, i) => (
-                <td key={i} className="angka">
-                  {angka(n)}
-                </td>
-              ))}
-              <td className="angka">{angka(total(k.masuk))}</td>
-            </tr>
-          ))}
+          {kas
+            .filter((k) => k.unit !== "Tanpa unit")
+            .map((k) => (
+              <tr key={k.unit}>
+                <td>{k.unit}</td>
+                {k.masuk.map((n, i) => (
+                  <td key={i} className="angka">
+                    {angka(n)}
+                  </td>
+                ))}
+                <td className="angka">{angka(total(k.masuk))}</td>
+              </tr>
+            ))}
         </tbody>
         <tfoot>
           {bawah.map(([label, data]) => (

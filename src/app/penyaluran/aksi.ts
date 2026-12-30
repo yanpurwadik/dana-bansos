@@ -11,7 +11,7 @@ import { penempatanPada } from "@/lib/domain/penempatan";
 import { hariIni, rupiah } from "@/lib/domain/iuran";
 import { nilaiSah, tanggalSah } from "@/lib/domain/penerimaan";
 import { nominalTetap, opsiTetap, susunItem } from "@/lib/domain/opsi";
-import { BIAYA_BANK, jenisDiizinkan } from "@/lib/domain/saldo";
+import { jenisDiizinkan } from "@/lib/domain/saldo";
 
 const teks = (f: FormData, nama: string) => String(f.get(nama) ?? "").trim();
 const kurang = (saldo: number) => ({ pesan: `Ditolak: saldo tidak cukup (${rupiah(saldo)}).` });
@@ -35,8 +35,11 @@ export async function catatPenyaluran(h: HasilSalur, f: FormData): Promise<Hasil
   const item = susunItem(jenis, pilihan, nominalTetap(await tabel("NilaiBantuan")));
   if (!item.baris) return gagal(item.alasan);
 
-  let penerima = { pegawai_id: "", nama_penerima: "Bank", unit: "Bank" };
-  if (!BIAYA_BANK.includes(jenis)) {
+  const hanyaBank = pilihan.every((x) => x.kode.startsWith("bank-"));
+  let penerima = hanyaBank
+    ? { pegawai_id: "", nama_penerima: "Bank", unit: "Bank" }
+    : { pegawai_id: "", nama_penerima: "-", unit: "" };
+  if (jenis !== "Lainnya" || teks(f, "pegawai_id")) {
     const x = (await daftarOrang()).find((o) => o.id === teks(f, "pegawai_id"));
     if (!x) return gagal("Pilih penerima bantuan.");
     const r = penempatanPada(x.riwayat, tanggal.slice(0, 7)) ?? x.riwayat.at(-1);

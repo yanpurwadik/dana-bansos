@@ -1,6 +1,6 @@
 import { uraiCsv } from "./pegawai";
 import { namaKunci, penempatanPada, type Orang } from "./penempatan";
-import { BIAYA_BANK, JENIS_BANTUAN } from "./saldo";
+import { samakanJenis } from "./jenis";
 import { rupiah } from "./iuran";
 import { tanggalSah } from "./penerimaan";
 import { tarifBerlaku, type Tarif } from "./tarif";
@@ -93,14 +93,16 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
     let data: Data;
     const daftar: Data[] = [];
     if (!masuk) {
-      const jenis = [...JENIS_BANTUAN, ...BIAYA_BANK].find(
-        (j) => j.toLowerCase() === sel.jenis.toLowerCase(),
-      );
+      const j = samakanJenis(sel.jenis, sel.keterangan);
+      const jenis = j.jenis;
       if (!jenis) return tolak(`jenis "${sel.jenis}" tidak dikenal`);
-      const bank = BIAYA_BANK.includes(jenis);
-      if (!bank && (!sel.nama_penerima || !unit)) return tolak("nama penerima atau unit tidak sah");
-      const nama = bank ? "Bank" : sel.nama_penerima;
-      const u = bank ? "Bank" : unit!;
+      const tanpaPenerima = jenis === "Lainnya" && !sel.nama_penerima;
+      if (!tanpaPenerima && (!sel.nama_penerima || (jenis !== "Lainnya" && !unit))) {
+        return tolak("nama penerima atau unit tidak sah");
+      }
+      const bank = j.bank || /admin|pph/i.test(sel.keterangan);
+      const nama = tanpaPenerima ? (bank ? "Bank" : "-") : sel.nama_penerima;
+      const u = tanpaPenerima ? (bank ? "Bank" : "") : (unit ?? "");
       data = {
         pegawai_id: orang.get(namaKunci(nama))?.id ?? "",
         nama_penerima: nama,
@@ -108,7 +110,7 @@ export function periksaImporLama(sasaran: Sasaran, teks: string, k: Konteks) {
         tanggal,
         jenis,
         nilai,
-        keterangan: sel.keterangan,
+        keterangan: j.keterangan,
       };
     } else if (sel.jenis.toLowerCase() === "bunga bank") {
       data = {

@@ -9,17 +9,17 @@ export type Opsi = {
 const lain = (kode: string): Opsi => ({ kode, label: "Lainnya", ketik: true });
 
 export const KATEGORI_OPSI: Record<string, Opsi[]> = {
-  "Pelepasan purna bakti": [{ kode: "purna", label: "Pemberian uang", nilai: 6_500_000 }],
+  "Pelepasan Purna Bakti": [{ kode: "purna", label: "Pemberian uang", nilai: 6_500_000 }],
   Pernikahan: [{ kode: "nikah-bunga", label: "Karangan bunga pernikahan" }, lain("nikah-lain")],
   Melahirkan: [
     { kode: "lahir-1", label: "Melahirkan anak ke-1", nilai: 300_000, satu: "anak" },
     { kode: "lahir-2", label: "Melahirkan anak ke-2", nilai: 300_000, satu: "anak" },
   ],
-  "Sakit dirawat (pegawai)": [
+  "Sakit Dirawat (Pegawai)": [
     { kode: "rawat", label: "Dirawat minimal 3 hari 2 malam", nilai: 2_000_000 },
     lain("rawat-lain"),
   ],
-  "Sakit dirawat (keluarga pegawai)": [
+  "Sakit Dirawat (Anggota Keluarga)": [
     { kode: "rawat-anak", label: "Rawat inap anak pegawai", nilai: 1_000_000 },
     { kode: "rawat-istri", label: "Rawat inap istri pegawai", nilai: 1_000_000 },
     { kode: "rawat-suami", label: "Rawat inap suami pegawai", nilai: 1_000_000 },
@@ -42,13 +42,12 @@ export const KATEGORI_OPSI: Record<string, Opsi[]> = {
     { kode: "obat-keluarga", label: "Pengobatan suami/istri/anak", nilai: 1_000_000 },
     lain("obat-lain"),
   ],
-  "Biaya perbankan": [
+  Lainnya: [
     { kode: "bank-rekening", label: "Biaya admin rekening" },
     { kode: "bank-kartu", label: "Biaya admin kartu" },
     { kode: "bank-pph", label: "PPh" },
-    lain("bank-lain"),
+    lain("lainnya"),
   ],
-  Lainnya: [lain("lainnya")],
 };
 
 export type Nominal = Record<string, number>;

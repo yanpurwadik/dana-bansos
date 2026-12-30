@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { GalatGoogle } from "@/lib/google/client";
+import { samakanJenis } from "@/lib/domain/jenis";
 import { SKEMA } from "@/lib/google/skema";
 import { sheets } from "./sheets";
 
@@ -75,7 +76,13 @@ export async function tabel(
   opsi: { segar?: boolean; termasukDihapus?: boolean } = {},
 ) {
   kolom(nama);
-  const semua = (await bernomor(nama, opsi.segar ?? false)).map((r) => r.data);
+  let semua = (await bernomor(nama, opsi.segar ?? false)).map((r) => r.data);
+  if (nama === "Pengeluaran") {
+    semua = semua.map((b) => {
+      const s = samakanJenis(b.jenis, b.keterangan);
+      return { ...b, jenis: s.jenis ?? b.jenis, keterangan: s.keterangan };
+    });
+  }
   return opsi.termasukDihapus ? semua : semua.filter((b) => !b.dihapus_pada);
 }
 
