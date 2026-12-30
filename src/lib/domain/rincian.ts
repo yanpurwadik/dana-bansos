@@ -12,8 +12,8 @@ const wib = (iso: unknown) => {
 };
 
 /**
- * Kolom publik: tanggal, nama, unit, jenis, nilai (dan bulan iuran).
- * Keterangan, waktu input, dan akun penginput hanya bila lengkap (petugas login).
+ * Kolom publik: tanggal, nama, unit, jenis, nilai, keterangan (dan bulan iuran).
+ * Waktu input, dan akun penginput hanya bila lengkap (petugas login).
  */
 export function susunRincian(
   sumber: "penerimaan" | "pengeluaran",
@@ -24,8 +24,8 @@ export function susunRincian(
   const kolomTanggal = masuk ? "tanggal_terima" : "tanggal";
   const judul = ["Tanggal", "Nama", "Unit/Timja", "Jenis"];
   if (masuk) judul.push("Bulan iuran");
-  judul.push("Nilai");
-  if (pilih.lengkap) judul.push("Keterangan", "Diinput pada (WIB)", "Penginput");
+  judul.push("Nilai", "Keterangan");
+  if (pilih.lengkap) judul.push("Diinput pada (WIB)", "Penginput");
 
   const baris = data
     .filter((b) => String(b[kolomTanggal]).startsWith(`${pilih.tahun}-`))
@@ -39,9 +39,9 @@ export function susunRincian(
         String(b.jenis),
       ];
       if (masuk) sel.push(b.bulan_iuran ? `${b.bulan_iuran}/${b.tahun_iuran}` : "");
-      sel.push(Number(b.nilai) || 0);
+      sel.push(Number(b.nilai) || 0, String(b.keterangan ?? ""));
       if (pilih.lengkap) {
-        sel.push(String(b.keterangan ?? ""), wib(b.dibuat_pada), String(b.dibuat_oleh ?? ""));
+        sel.push(wib(b.dibuat_pada), String(b.dibuat_oleh ?? ""));
       }
       return { id: String(b.id), sel };
     });

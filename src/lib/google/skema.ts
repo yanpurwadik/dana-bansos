@@ -15,6 +15,7 @@ export const SKEMA: Record<string, string[]> = {
     "bulan_berakhir",
     "dihapus_pada",
   ],
+  NilaiBantuan: ["id", "kode", "nilai", "diubah_pada"],
   Tarif: ["id", "kategori", "nominal", "berlaku_sejak"],
   Penerimaan: [
     "id",

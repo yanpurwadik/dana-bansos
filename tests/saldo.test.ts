@@ -8,8 +8,8 @@ describe("saldo", () => {
   });
 
   it("membatasi Operator Bank pada biaya bank", () => {
-    expect(jenisDiizinkan({ peran: "operator", unit: "Bank" })).toHaveLength(3);
+    expect(jenisDiizinkan({ peran: "operator", unit: "Bank" })).toHaveLength(4);
     expect(jenisDiizinkan({ peran: "operator", unit: "HO" })).toEqual([]);
-    expect(jenisDiizinkan({ peran: "bendahara", unit: "" })).toHaveLength(11);
+    expect(jenisDiizinkan({ peran: "bendahara", unit: "" })).toHaveLength(13);
   });
 });
