@@ -132,3 +132,47 @@ figure {
   margin: 0;
   text-align: center;
 }
+
+button {
+  cursor: pointer;
+  padding: 0.35rem 0.9rem;
+}
+
+details {
+  border-bottom: 1px solid var(--garis);
+  padding-block: 0.4rem;
+}
+
+summary {
+  cursor: pointer;
+}
+
+@media (max-width: 34rem) {
+  main {
+    padding: 1rem 0.75rem;
+  }
+
+  nav {
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  nav form {
+    margin-left: 0;
+  }
+
+  input:not([type="checkbox"]),
+  select {
+    box-sizing: border-box;
+    min-height: 2.5rem;
+  }
+
+  .batang > div {
+    grid-template-columns: 1fr auto;
+  }
+
+  .batang .jalur {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
