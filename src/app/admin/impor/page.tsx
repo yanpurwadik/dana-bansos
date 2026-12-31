@@ -36,7 +36,7 @@ export default async function DataLama() {
       </section>
       <section className="palet">
         <h2>2. Data lama</h2>
-        <ul>
+        <ul className="unduh">
           {Object.entries(JUDUL_IMPOR).map(([nama, judul]) => (
             <li key={nama}>
               <a

@@ -8,7 +8,14 @@ import { tabel } from "@/lib/data/repo";
 import { daftarOrang } from "@/lib/data/orang";
 import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
 import { ikutPenempatan } from "@/lib/domain/penempatan";
-import { perJenis, rekapKas, ringkasTahun, tabelIuran, total } from "@/lib/domain/rekap";
+import {
+  jumlahDonatur,
+  perJenis,
+  rekapKas,
+  ringkasTahun,
+  tabelIuran,
+  total,
+} from "@/lib/domain/rekap";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +75,13 @@ export default async function Beranda({
             <dd>{rupiah(nilai)}</dd>
           </div>
         ))}
+        <div>
+          <dt>
+            Jumlah Donatur {tahun}
+            {unit && ` (${unit})`}
+          </dt>
+          <dd>{jumlahDonatur(tahun, efektif, unit).toLocaleString("id-ID")} orang</dd>
+        </div>
       </dl>
 
       <section className="palet">

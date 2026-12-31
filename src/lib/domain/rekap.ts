@@ -67,3 +67,13 @@ export function perJenis(tahun: string, keluar: Baris[]) {
   }
   return [...hasil].sort((a, b) => b[1] - a[1]);
 }
+
+/** Orang unik yang membayar iuran untuk tahun tersebut (menurut bulan iuran). */
+export function jumlahDonatur(tahun: string, penerimaan: Baris[], unit = "") {
+  return new Set(
+    penerimaan
+      .filter((b) => b.jenis === "iuran" && String(b.tahun_iuran) === tahun)
+      .filter((b) => !unit || b.unit === unit)
+      .map((b) => b.pegawai_id),
+  ).size;
+}

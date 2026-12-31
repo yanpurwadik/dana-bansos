@@ -57,7 +57,7 @@ export const ISI_AWAL: Record<string, (string | number)[][]> = {
   Unit: UNIT.map((nama, i) => [i + 1, nama, "ya"]),
   Tarif: [
     [1, "Pegawai", 50000, "2000-01-01"],
-    [2, "Eselon I", 100000, "2000-01-01"],
+    [2, "Eselon I", 200000, "2000-01-01"],
     [3, "Eselon II", 100000, "2000-01-01"],
   ],
 };

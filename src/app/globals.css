@@ -44,17 +44,6 @@ dd {
   font-weight: 600;
 }
 
-ul {
-  columns: 12rem;
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  border-bottom: 1px solid var(--garis);
-  padding-block: 0.4rem;
-}
-
 a {
   color: var(--aksen);
 }
@@ -480,4 +469,12 @@ legend,
 
 .tentang div {
   flex: 1 1 18rem;
+}
+
+.unduh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
 }

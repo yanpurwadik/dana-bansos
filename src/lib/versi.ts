@@ -1,2 +1,2 @@
-/** Format: urutan.TTBBHH (tahun, bulan, tanggal). Naikkan urutan tiap rilis. */
-export const VERSI = "1.261231";
+/** Format: urutan.TTBBHH. Urutan dinaikkan manual; tanggal mengikuti saat pemasangan. */
+export const VERSI = `5.${process.env.TANGGAL_RILIS}`;
