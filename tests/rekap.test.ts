@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { perJenis, rekapKas, ringkasTahun, tabelIuran, total } from "@/lib/domain/rekap";
+import {
+  jumlahDonatur,
+  perJenis,
+  rekapKas,
+  ringkasTahun,
+  tabelIuran,
+  total,
+} from "@/lib/domain/rekap";
 
 const awal = [{ tanggal: "2025-01-01", nilai: 1000 }];
 const masuk = [
@@ -39,5 +46,19 @@ describe("rekap kas", () => {
     expect(perJenis("2027", [{ tanggal: "2027-01-01", jenis: "Kedukaan", nilai: 5 }])).toEqual([
       ["Kedukaan", 5],
     ]);
+  });
+});
+
+describe("donatur", () => {
+  it("menghitung satu orang sekali walaupun membayar beberapa bulan atau mutasi", () => {
+    const bayar = ["HO", "PE"].map((unit) => ({
+      jenis: "iuran",
+      pegawai_id: "1",
+      unit,
+      tahun_iuran: 2027,
+    }));
+    expect(jumlahDonatur("2027", bayar)).toBe(1);
+    expect(jumlahDonatur("2027", bayar, "PE")).toBe(1);
+    expect(jumlahDonatur("2026", bayar)).toBe(0);
   });
 });
