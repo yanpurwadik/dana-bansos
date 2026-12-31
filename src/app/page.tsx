@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Kendali, potong, type Q } from "@/components/Halaman";
 import { Speedometer } from "@/components/Speedometer";
 import { kekuatanDonasi } from "@/lib/domain/kapasitas";
 import type { Tarif } from "@/lib/domain/tarif";
@@ -21,13 +22,10 @@ import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 
 export const dynamic = "force-dynamic";
 
-export default async function Beranda({
-  searchParams,
-}: {
-  searchParams: Promise<{ tahun?: string; unit?: string; nama?: string }>;
-}) {
+export default async function Beranda({ searchParams }: { searchParams: Promise<Q> }) {
   const kini = hariIni().slice(0, 4);
-  const { tahun = kini, unit = "", nama = "" } = await searchParams;
+  const q = await searchParams;
+  const { tahun = kini, unit = "", nama = "" } = q;
   const masuk = await tabel("Penerimaan");
   const keluar = await tabel("Pengeluaran");
   const r = ringkasTahun(tahun, await tabel("SaldoAwal"), masuk, keluar);
@@ -42,6 +40,7 @@ export default async function Beranda({
     tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit),
     nama,
   );
+  const hlm = potong(iuran, q, "i");
   const daftarTahun = [
     ...new Set([kini, tahun, ...masuk.map((b) => String(b.tanggal_terima).slice(0, 4))]),
     ...masuk.map((b) => String(b.tahun_iuran)),
@@ -138,11 +137,13 @@ export default async function Beranda({
         <form action="#iuran">
           <input type="hidden" name="tahun" value={tahun} />
           <input type="hidden" name="unit" value={unit} />
+          <input type="hidden" name="in" value={q.in ?? "10"} />
           <label>
             Cari nama pegawai <input type="search" name="nama" defaultValue={nama} />
           </label>
           <button type="submit">Cari</button>
         </form>
+        <Kendali dasar="/" jangkar="#iuran" q={q} awalan="i" h={hlm} />
         {iuran.length === 0 ? (
           <p>Belum ada iuran untuk pilihan ini.</p>
         ) : (
@@ -159,7 +160,7 @@ export default async function Beranda({
                 </tr>
               </thead>
               <tbody>
-                {iuran.map((b) => (
+                {hlm.isi.map((b) => (
                   <tr key={`${b.nama}|${b.unit}`}>
                     <td>{b.nama}</td>
                     <td>{b.unit}</td>

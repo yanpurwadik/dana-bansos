@@ -1,3 +1,4 @@
+import { Kendali, potong, type Q } from "@/components/Halaman";
 import { penggunaSaatIni } from "@/lib/auth/pengguna";
 import { dataRincian } from "@/lib/data/rincian";
 import { tabel } from "@/lib/data/repo";
@@ -5,45 +6,6 @@ import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
 import { cariNama, tabelIuran } from "@/lib/domain/rekap";
 import { susunRincian } from "@/lib/domain/rincian";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
-
-const UKURAN = ["10", "20", "50", "100", "semua"];
-type Q = Record<string, string | undefined>;
-
-function potong<T>(baris: T[], q: Q, awalan: string) {
-  const ukuran = UKURAN.includes(q[`${awalan}n`] ?? "") ? q[`${awalan}n`]! : "10";
-  const per = ukuran === "semua" ? Math.max(1, baris.length) : Number(ukuran);
-  const jumlah = Math.max(1, Math.ceil(baris.length / per));
-  const hal = Math.min(jumlah, Math.max(1, Math.trunc(Number(q[`${awalan}h`])) || 1));
-  return { ukuran, jumlah, hal, isi: baris.slice((hal - 1) * per, hal * per) };
-}
-
-function Kendali({ q, awalan, h }: { q: Q; awalan: string; h: ReturnType<typeof potong> }) {
-  const tautan = (n: number) =>
-    `/rincian?${new URLSearchParams({ ...(q as Record<string, string>), [`${awalan}h`]: String(n) })}`;
-  const lain = Object.entries(q).filter(([k]) => k !== `${awalan}n` && k !== `${awalan}h`);
-  return (
-    <div className="kendali">
-      <form>
-        {lain.map(([k, v]) => (
-          <input key={k} type="hidden" name={k} value={v} />
-        ))}
-        <label>
-          Tampilkan
-          <select name={`${awalan}n`} defaultValue={h.ukuran}>
-            {UKURAN.map((u) => (
-              <option key={u}>{u}</option>
-            ))}
-          </select>
-        </label>
-        <button type="submit">Terapkan</button>
-      </form>
-      <span>
-        Halaman {h.hal} dari {h.jumlah} {h.hal > 1 && <a href={tautan(h.hal - 1)}>Sebelumnya</a>}{" "}
-        {h.hal < h.jumlah && <a href={tautan(h.hal + 1)}>Berikutnya</a>}
-      </span>
-    </div>
-  );
-}
 
 export default async function Rincian({ searchParams }: { searchParams: Promise<Q> }) {
   const q = await searchParams;
@@ -101,7 +63,7 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
           <strong>{rupiah(salur.baris.reduce((n, b) => n + Number(b.sel[kolomNilai]), 0))}</strong>
         </p>
         {unduh("pengeluaran")}
-        <Kendali q={q} awalan="s" h={s} />
+        <Kendali dasar="/rincian" q={q} awalan="s" h={s} />
         <div className="gulir uang">
           <table>
             <thead>
@@ -155,7 +117,7 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
           <button type="submit">Cari</button>
         </form>
         {unduh("penerimaan")}
-        <Kendali q={q} awalan="t" h={t} />
+        <Kendali dasar="/rincian" q={q} awalan="t" h={t} />
         <div className="gulir uang">
           <table>
             <thead>
