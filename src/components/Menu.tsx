@@ -9,7 +9,7 @@ const MENU: [string, string, Area?][] = [
   ["/rincian", "Rincian"],
   ["/penerimaan", "Penerimaan", "penerimaan"],
   ["/penyaluran", "Penyaluran", "penyaluran"],
-  ["/admin/pegawai", "Data pegawai", "admin"],
+  ["/admin/pegawai", "Data Pegawai", "admin"],
   ["/admin/impor", "Data lama", "admin"],
   ["/admin/nilai", "Kriteria", "admin"],
   ["/admin/akun", "Akun", "admin"],
