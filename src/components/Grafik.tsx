@@ -27,7 +27,7 @@ export function Garis({ data }: { data: number[] }) {
       <text x="20" y="12" fontSize="11" fill="currentColor">
         {rupiah(Math.max(...data))}
       </text>
-     <path d={jalurHalus(titik)} fill="none" stroke="var(--aksen)" strokeWidth="2" />
+      <polyline points={titik.join(" ")} fill="none" stroke="var(--aksen)" strokeWidth="2" />
       {titik.map(([x, y], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r="4" fill="var(--aksen)">
