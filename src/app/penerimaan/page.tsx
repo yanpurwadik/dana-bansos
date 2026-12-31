@@ -34,7 +34,7 @@ export default async function Penerimaan({
     <main>
       <h1>Penerimaan</h1>
       {p.peran !== "bendahara" && (
-        <>
+        <section className="palet">
           <h2>Iuran</h2>
           {pegawai.length === 0 ? (
             <p>Belum ada pegawai di unit ini. Minta Administrator menambahkannya.</p>
@@ -47,10 +47,10 @@ export default async function Penerimaan({
               kini={kini}
             />
           )}
-        </>
+        </section>
       )}
       {bolehKelola(p, { unit: "Bank" }) && (
-        <>
+        <section className="palet">
           <h2>Bunga bank</h2>
           <Formulir aksi={catatBunga} tombol="Simpan bunga">
             <label>
@@ -63,27 +63,31 @@ export default async function Penerimaan({
               Keterangan <input name="keterangan" />
             </label>
           </Formulir>
-        </>
+        </section>
       )}
 
-      <h2>Daftar menurut tanggal terima</h2>
-      <form>
-        <input type="number" name="tahun" aria-label="Tahun" defaultValue={tahun} />{" "}
-        <select name="bulan" aria-label="Bulan" defaultValue={bulan}>
-          <option value="">Semua bulan</option>
-          {BULAN.map((b, i) => (
-            <option key={b} value={i + 1}>
-              {b}
-            </option>
-          ))}
-        </select>{" "}
-        <button type="submit">Tampilkan</button>
-      </form>
-      <p>
-        {periode.length} catatan, total{" "}
-        <strong>{rupiah(periode.reduce((t, b) => t + Number(b.nilai), 0))}</strong>
-      </p>
-      <Daftar baris={periode} kini={kini} />
+      <section className="palet">
+        <h2>Daftar menurut tanggal terima</h2>
+        <form>
+          <input type="number" name="tahun" aria-label="Tahun" defaultValue={tahun} />{" "}
+          <select name="bulan" aria-label="Bulan" defaultValue={bulan}>
+            <option value="">Semua bulan</option>
+            {BULAN.map((b, i) => (
+              <option key={b} value={i + 1}>
+                {b}
+              </option>
+            ))}
+          </select>{" "}
+          <button type="submit">Tampilkan</button>
+        </form>
+        <p>
+          {periode.length} catatan, total{" "}
+          <strong>{rupiah(periode.reduce((t, b) => t + Number(b.nilai), 0))}</strong>
+        </p>
+        <div className="daftar">
+          <Daftar baris={periode} kini={kini} />
+        </div>
+      </section>
     </main>
   );
 }

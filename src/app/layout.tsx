@@ -1,3 +1,4 @@
+import { VERSI } from "@/lib/versi";
 import { Menu } from "@/components/Menu";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Menu />
         {children}
+        <p className="versi">Versi {VERSI}</p>
       </body>
     </html>
   );

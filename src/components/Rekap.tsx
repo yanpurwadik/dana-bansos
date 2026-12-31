@@ -7,30 +7,25 @@ const jumlahBulan = (kas: Kas, arah: "masuk" | "keluar") =>
   BULAN.map((_, i) => total(kas.map((k) => k[arah][i])));
 
 export function RekapUnit({ kas }: { kas: Kas }) {
-  const baris = [
-    ...kas.map((k) => [k.unit, total(k.masuk), total(k.keluar)] as const),
-    ["Jumlah", total(jumlahBulan(kas, "masuk")), total(jumlahBulan(kas, "keluar"))] as const,
-  ];
+  const unit = kas.filter((k) => k.unit !== "Bank" && k.unit !== "Tanpa unit");
   return (
     <div className="gulir">
       <table>
         <thead>
           <tr>
-            <th>Unit/Timja</th>
-            <th>Penerimaan</th>
-            <th>Pengeluaran</th>
-            <th>Selisih</th>
+            {unit.map((k) => (
+              <th key={k.unit}>{k.unit}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {baris.map(([unit, m, k]) => (
-            <tr key={unit}>
-              <td>{unit}</td>
-              <td className="angka">{angka(m)}</td>
-              <td className="angka">{angka(k)}</td>
-              <td className="angka">{(m - k).toLocaleString("id-ID")}</td>
-            </tr>
-          ))}
+          <tr>
+            {unit.map((k) => (
+              <td key={k.unit} className="angka">
+                {angka(total(k.masuk))}
+              </td>
+            ))}
+          </tr>
         </tbody>
       </table>
     </div>

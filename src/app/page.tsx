@@ -70,71 +70,86 @@ export default async function Beranda({
         ))}
       </dl>
 
-      <h2>Kekuatan donasi {tahun}</h2>
-      <p>Iuran untuk tahun {tahun} dibandingkan dengan iuran penuh seluruh pegawai unit.</p>
-      <div className="speedometer">
-        {kekuatan
-          .filter((k) => !unit || k.unit === unit)
-          .map((k) => (
-            <Speedometer key={k.unit} {...k} />
-          ))}
-      </div>
-      <h2>Penerimaan per unit/Timja</h2>
-      <Batang data={kasUnit.map((k) => [k.unit, total(k.masuk)] as const)} />
-      <h2>Pengeluaran per jenis</h2>
-      <Batang data={perJenis(tahun, keluar)} />
-      <h2>Pengeluaran per bulan</h2>
-      <Garis data={BULAN.map((_, i) => total(kas.map((k) => k.keluar[i])))} />
-      <h2>Neraca penerimaan dan pengeluaran</h2>
-      <Batang
-        data={[
-          ["Penerimaan", r.penerimaan],
-          ["Pengeluaran", r.pengeluaran],
-        ]}
-      />
-      <h2>Rekap per unit/Timja</h2>
-      <RekapUnit kas={kas} />
-      <h2>Rekap kas per bulan</h2>
-      <p>Saldo awal tahun: {rupiah(r.saldoAwal)}</p>
-      <RekapBulanan
-        kas={kas}
-        saldoAwal={r.saldoAwal}
-        bulanTerakhir={tahun < kini ? 12 : tahun > kini ? 0 : Number(hariIni().slice(5, 7))}
-      />
-
-      <h2>Iuran pegawai menurut bulan iuran</h2>
-      {iuran.length === 0 ? (
-        <p>Belum ada iuran untuk pilihan ini.</p>
-      ) : (
-        <div className="gulir">
-          <table>
-            <thead>
-              <tr>
-                <th>Nama</th>
-                <th>Unit/Timja</th>
-                {BULAN.map((b) => (
-                  <th key={b}>{b.slice(0, 3)}</th>
-                ))}
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {iuran.map((b) => (
-                <tr key={`${b.nama}|${b.unit}`}>
-                  <td>{b.nama}</td>
-                  <td>{b.unit}</td>
-                  {b.bulan.map((n, i) => (
-                    <td key={i} className="angka">
-                      {n ? n.toLocaleString("id-ID") : "-"}
-                    </td>
-                  ))}
-                  <td className="angka">{b.total.toLocaleString("id-ID")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="palet">
+        <h2>Kekuatan donasi {tahun}</h2>
+        <p>Iuran untuk tahun {tahun} dibandingkan dengan iuran penuh seluruh pegawai unit.</p>
+        <div className="speedometer">
+          {kekuatan
+            .filter((k) => !unit || k.unit === unit)
+            .map((k) => (
+              <Speedometer key={k.unit} {...k} />
+            ))}
         </div>
-      )}
+      </section>
+      <section className="palet">
+        <h2>Penerimaan per unit/Timja</h2>
+        <Batang data={kasUnit.map((k) => [k.unit, total(k.masuk)] as const)} />
+      </section>
+      <section className="palet">
+        <h2>Pengeluaran per jenis</h2>
+        <Batang data={perJenis(tahun, keluar)} />
+      </section>
+      <section className="palet">
+        <h2>Pengeluaran per bulan</h2>
+        <Garis data={BULAN.map((_, i) => total(kas.map((k) => k.keluar[i])))} />
+      </section>
+      <section className="palet">
+        <h2>Neraca penerimaan dan pengeluaran</h2>
+        <Batang
+          data={[
+            ["Penerimaan", r.penerimaan],
+            ["Pengeluaran", r.pengeluaran],
+          ]}
+        />
+      </section>
+      <section className="palet">
+        <h2>Rekap per unit/Timja</h2>
+        <RekapUnit kas={kas} />
+      </section>
+      <section className="palet">
+        <h2>Rekap kas per bulan</h2>
+        <p>Saldo awal tahun: {rupiah(r.saldoAwal)}</p>
+        <RekapBulanan
+          kas={kas}
+          saldoAwal={r.saldoAwal}
+          bulanTerakhir={tahun < kini ? 12 : tahun > kini ? 0 : Number(hariIni().slice(5, 7))}
+        />
+      </section>
+      <section className="palet">
+        <h2>Iuran pegawai menurut bulan iuran</h2>
+        {iuran.length === 0 ? (
+          <p>Belum ada iuran untuk pilihan ini.</p>
+        ) : (
+          <div className="gulir">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Unit/Timja</th>
+                  {BULAN.map((b) => (
+                    <th key={b}>{b.slice(0, 3)}</th>
+                  ))}
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {iuran.map((b) => (
+                  <tr key={`${b.nama}|${b.unit}`}>
+                    <td>{b.nama}</td>
+                    <td>{b.unit}</td>
+                    {b.bulan.map((n, i) => (
+                      <td key={i} className="angka">
+                        {n ? n.toLocaleString("id-ID") : "-"}
+                      </td>
+                    ))}
+                    <td className="angka">{b.total.toLocaleString("id-ID")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <footer>
         <Link href="/privasi">Kebijakan Privasi</Link>
       </footer>

@@ -301,3 +301,133 @@ dl > div:nth-child(4) {
     display: none;
   }
 }
+
+main {
+  max-width: 82rem;
+}
+
+.palet {
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-left: 5px solid var(--biru-langit);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(31 58 138 / 12%);
+  padding: 1.25rem 1.5rem;
+  margin-block: 1.5rem;
+}
+
+.palet > h2:first-child {
+  margin-top: 0;
+}
+
+input:not([type="checkbox"], [type="file"], [type="hidden"]),
+select,
+button {
+  box-sizing: border-box;
+  height: 2.5rem;
+  border-radius: 8px;
+}
+
+input:not([type="checkbox"], [type="file"]),
+select {
+  border: 1px solid #a9c4dc;
+  background: #fff;
+  color: var(--teks);
+  padding-inline: 0.7rem;
+}
+
+.palet form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1.25rem;
+}
+
+.palet form p,
+.palet form fieldset,
+.palet form ol {
+  margin: 0;
+}
+
+.palet form > p,
+.palet form > fieldset,
+.palet form > ol {
+  flex-basis: 100%;
+}
+
+.palet form > p:empty {
+  display: none;
+}
+
+.palet label:has(input:not([type="checkbox"]), select) {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+fieldset {
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+fieldset p {
+  padding-block: 0.2rem;
+}
+
+.daftar {
+  max-height: 28rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.gulir {
+  max-height: none;
+  overflow: visible;
+}
+
+table {
+  width: 100%;
+  font-size: 0.78rem;
+  white-space: normal;
+}
+
+th,
+td {
+  padding: 0.35rem 0.3rem;
+}
+
+thead th {
+  position: static;
+}
+
+.angka {
+  white-space: nowrap;
+}
+
+.kendali {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.versi {
+  text-align: right;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  color: #5b6478;
+}
+
+@media (max-width: 62rem) {
+  .gulir {
+    overflow-x: auto;
+  }
+
+  table {
+    white-space: nowrap;
+  }
+}

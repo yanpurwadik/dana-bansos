@@ -50,95 +50,102 @@ export default async function DataPegawai({
       <h1>Data pegawai</h1>
       <p>Total {semua.length} pegawai.</p>
 
-      <h2>Impor dari CSV</h2>
-      <p>
-        <a href={contoh} download="templat-pegawai.csv">
-          Unduh templat
-        </a>
-      </p>
-      <Formulir aksi={impor} tombol="Impor">
-        <input type="file" name="berkas" accept=".csv" required />
-      </Formulir>
-
-      <h2>Tambah satu pegawai</h2>
-      <Formulir aksi={simpan} tombol="Tambah">
-        <Isian nama />
-      </Formulir>
-
-      <h2>Daftar per unit</h2>
-      <form>
-        <select name="unit" aria-label="Unit" defaultValue={unit}>
-          {UNIT_PEGAWAI.map((u) => (
-            <option key={u}>{u}</option>
-          ))}
-        </select>{" "}
-        <button type="submit">Tampilkan</button>
-      </form>
-      {daftar.length === 0 && <p>Belum ada pegawai di unit ini.</p>}
-      {daftar.map((o) => (
-        <details key={o.id}>
-          <summary>
-            {o.nama} (sekarang/terakhir: {o.riwayat.at(-1)?.unit})
-          </summary>
-          <h3>Riwayat penempatan</h3>
-          {o.riwayat.map((r, i) => (
-            <div key={r.id ?? i}>
-              <p>
-                {r.unit}, {r.kategori}, {r.bulan_mulai} s.d. {r.bulan_berakhir || "sekarang"}
-              </p>
-              {r.id && (
-                <>
-                  <Formulir aksi={simpan} tombol="Koreksi">
-                    <input type="hidden" name="pegawai_id" value={o.id} />
-                    <input type="hidden" name="id" value={r.id} />
-                    <Isian p={r} />
-                  </Formulir>
-                  {r.id !== o.id && (
-                    <Formulir aksi={hapusPenempatan} tombol="Hapus penempatan">
-                      <input type="hidden" name="id" value={r.id} />
-                      <label>
-                        <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus
-                      </label>
-                    </Formulir>
+      <section className="palet">
+        <h2>Impor dari CSV</h2>
+        <p>
+          <a href={contoh} download="templat-pegawai.csv">
+            Unduh templat
+          </a>
+        </p>
+        <Formulir aksi={impor} tombol="Impor">
+          <input type="file" name="berkas" accept=".csv" required />
+        </Formulir>
+      </section>
+      <section className="palet">
+        <h2>Tambah satu pegawai</h2>
+        <Formulir aksi={simpan} tombol="Tambah">
+          <Isian nama />
+        </Formulir>
+      </section>
+      <section className="palet">
+        <h2>Daftar per unit</h2>
+        <form>
+          <select name="unit" aria-label="Unit" defaultValue={unit}>
+            {UNIT_PEGAWAI.map((u) => (
+              <option key={u}>{u}</option>
+            ))}
+          </select>{" "}
+          <button type="submit">Tampilkan</button>
+        </form>
+        {daftar.length === 0 && <p>Belum ada pegawai di unit ini.</p>}
+        <div className="daftar">
+          {daftar.map((o) => (
+            <details key={o.id}>
+              <summary>
+                {o.nama} (sekarang/terakhir: {o.riwayat.at(-1)?.unit})
+              </summary>
+              <h3>Riwayat penempatan</h3>
+              {o.riwayat.map((r, i) => (
+                <div key={r.id ?? i}>
+                  <p>
+                    {r.unit}, {r.kategori}, {r.bulan_mulai} s.d. {r.bulan_berakhir || "sekarang"}
+                  </p>
+                  {r.id && (
+                    <>
+                      <Formulir aksi={simpan} tombol="Koreksi">
+                        <input type="hidden" name="pegawai_id" value={o.id} />
+                        <input type="hidden" name="id" value={r.id} />
+                        <Isian p={r} />
+                      </Formulir>
+                      {r.id !== o.id && (
+                        <Formulir aksi={hapusPenempatan} tombol="Hapus penempatan">
+                          <input type="hidden" name="id" value={r.id} />
+                          <label>
+                            <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus
+                          </label>
+                        </Formulir>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </div>
+                </div>
+              ))}
+              <h3>Mutasi</h3>
+              <Formulir aksi={simpan} tombol="Simpan mutasi">
+                <input type="hidden" name="pegawai_id" value={o.id} />
+                <Isian />
+              </Formulir>
+            </details>
           ))}
-          <h3>Mutasi</h3>
-          <Formulir aksi={simpan} tombol="Simpan mutasi">
-            <input type="hidden" name="pegawai_id" value={o.id} />
-            <Isian />
-          </Formulir>
-        </details>
-      ))}
-
-      <h2>Tarif iuran</h2>
-      <ul>
-        {tarif.map((t) => (
-          <li key={String(t.id)}>
-            {t.kategori}: Rp{Number(t.nominal).toLocaleString("id-ID")} sejak {t.berlaku_sejak}
-          </li>
-        ))}
-      </ul>
-      <Formulir aksi={tambahTarif} tombol="Tambah tarif">
-        <select name="kategori" aria-label="Kategori">
-          {KATEGORI.map((k) => (
-            <option key={k}>{k}</option>
+        </div>
+      </section>
+      <section className="palet">
+        <h2>Tarif iuran</h2>
+        <ul>
+          {tarif.map((t) => (
+            <li key={String(t.id)}>
+              {t.kategori}: Rp{Number(t.nominal).toLocaleString("id-ID")} sejak {t.berlaku_sejak}
+            </li>
           ))}
-        </select>{" "}
-        <input
-          type="number"
-          name="nominal"
-          aria-label="Nominal"
-          placeholder="Rupiah"
-          min="1"
-          required
-        />{" "}
-        <label>
-          Berlaku sejak <input type="month" name="bulan" required />
-        </label>
-      </Formulir>
+        </ul>
+        <Formulir aksi={tambahTarif} tombol="Tambah tarif">
+          <select name="kategori" aria-label="Kategori">
+            {KATEGORI.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>{" "}
+          <input
+            type="number"
+            name="nominal"
+            aria-label="Nominal"
+            placeholder="Rupiah"
+            min="1"
+            required
+          />{" "}
+          <label>
+            Berlaku sejak <input type="month" name="bulan" required />
+          </label>
+        </Formulir>
+      </section>
     </main>
   );
 }

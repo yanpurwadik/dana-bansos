@@ -11,9 +11,10 @@ const MENU: [string, string, Area?][] = [
   ["/penyaluran", "Penyaluran", "penyaluran"],
   ["/admin/pegawai", "Data pegawai", "admin"],
   ["/admin/impor", "Data lama", "admin"],
-  ["/admin/nilai", "Nominal", "admin"],
+  ["/admin/nilai", "Kriteria", "admin"],
   ["/admin/akun", "Akun", "admin"],
   ["/admin/log", "Log", "admin"],
+  ["/tentang", "Tentang"],
 ];
 
 export async function Menu() {
@@ -32,6 +33,7 @@ export async function Menu() {
             </Tautan>
           ),
         )}
+        {p && p.peran !== "admin" && <Tautan href="/akun">Akun</Tautan>}
       </nav>
       {p ? (
         <form method="post" action="/api/logout">
