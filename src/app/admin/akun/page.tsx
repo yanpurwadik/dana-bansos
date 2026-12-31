@@ -47,6 +47,13 @@ export default async function Akun() {
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="tindakan" value="status" />
               </Formulir>
+              <Formulir aksi={kelolaAkun} tombol="Hapus">
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="tindakan" value="hapus" />
+                <label>
+                  <input type="checkbox" name="yakin" value="ya" required /> Ya, hapus permanen
+                </label>
+              </Formulir>
             </details>
           ))}
         </div>

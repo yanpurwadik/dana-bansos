@@ -17,6 +17,6 @@ export async function ubahNominal(_: Hasil, f: FormData): Promise<Hasil> {
   }
   await tambah("NilaiBantuan", [{ kode, nilai, diubah_pada: new Date().toISOString() }]);
   await catat(p.nama, "ubah", "NilaiBantuan", null, { kode, nilai });
-  revalidatePath("/admin/nilai");
+  revalidatePath("/kriteria");
   return { pesan: `Tersimpan: ${rupiah(nilai)}.` };
 }

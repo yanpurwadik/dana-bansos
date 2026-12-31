@@ -1,10 +1,9 @@
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { daftarOrang } from "@/lib/data/orang";
 import type { Penempatan } from "@/lib/domain/penempatan";
-import { tabel } from "@/lib/data/repo";
 import { JUDUL_CSV, KATEGORI } from "@/lib/domain/pegawai";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
-import { hapusPenempatan, impor, simpan, tambahTarif } from "./aksi";
+import { hapusPenempatan, impor, simpan } from "./aksi";
 import { Formulir } from "./Formulir";
 
 function Isian({ p, nama }: { p?: Penempatan; nama?: boolean }) {
@@ -42,7 +41,6 @@ export default async function DataPegawai({
   const daftar = semua
     .filter((o) => o.riwayat.some((r) => r.unit === unit))
     .sort((a, b) => a.nama.localeCompare(b.nama));
-  const tarif = await tabel("Tarif");
   const contoh = `data:text/csv;charset=utf-8,${encodeURIComponent(`${JUDUL_CSV}\nContoh Nama;HO;Pegawai;2027-01;\n`)}`;
 
   return (
@@ -117,34 +115,6 @@ export default async function DataPegawai({
             </details>
           ))}
         </div>
-      </section>
-      <section className="palet">
-        <h2>Tarif iuran</h2>
-        <ul>
-          {tarif.map((t) => (
-            <li key={String(t.id)}>
-              {t.kategori}: Rp{Number(t.nominal).toLocaleString("id-ID")} sejak {t.berlaku_sejak}
-            </li>
-          ))}
-        </ul>
-        <Formulir aksi={tambahTarif} tombol="Tambah tarif">
-          <select name="kategori" aria-label="Kategori">
-            {KATEGORI.map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>{" "}
-          <input
-            type="number"
-            name="nominal"
-            aria-label="Nominal"
-            placeholder="Rupiah"
-            min="1"
-            required
-          />{" "}
-          <label>
-            Berlaku sejak <input type="month" name="bulan" required />
-          </label>
-        </Formulir>
       </section>
     </main>
   );

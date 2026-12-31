@@ -122,3 +122,17 @@ export async function hapusLunak(nama: string, id: Nilai) {
   if (!kolom(nama).includes("dihapus_pada")) throw new Error(`${nama} tidak mendukung hapus`);
   return ubah(nama, id, { dihapus_pada: new Date().toISOString() });
 }
+
+/** Mengosongkan baris. Baris kosong diabaikan saat dibaca. */
+export async function hapusBaris(nama: string, id: Nilai) {
+  const r = (await bernomor(nama, true)).find((x) => String(x.data.id) === String(id));
+  if (!r) throw new Error(`Data ${id} tidak ditemukan di ${nama}`);
+  try {
+    await sheets(`/values/${nama}!A${r.nomor}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: JSON.stringify({ values: [r.judul.map(() => "")] }),
+    });
+  } finally {
+    kosongkanCache();
+  }
+}

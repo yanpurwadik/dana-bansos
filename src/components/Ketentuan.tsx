@@ -1,15 +1,6 @@
 export function Ketentuan() {
   return (
     <>
-      <section className="palet" id="iuran">
-        <h2>Nilai iuran</h2>
-        <p>Besarnya nilai iuran per pegawai per bulan:</p>
-        <ol>
-          <li>Inspektur Jenderal @ Rp200.000,00;</li>
-          <li>Sekretaris Itjen dan Inspektur @ Rp100.000,00;</li>
-          <li>Jabatan lainnya @ Rp50.000,00.</li>
-        </ol>
-      </section>
       <section className="palet" id="ketentuan">
         <h2>Ketentuan pemberian bansos</h2>
         <ol>

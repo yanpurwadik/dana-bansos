@@ -120,7 +120,7 @@ export default async function Beranda({
         {iuran.length === 0 ? (
           <p>Belum ada iuran untuk pilihan ini.</p>
         ) : (
-          <div className="gulir">
+          <div className="gulir uang">
             <table>
               <thead>
                 <tr>

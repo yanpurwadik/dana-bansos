@@ -100,7 +100,7 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
         </p>
         {unduh("pengeluaran")}
         <Kendali q={q} awalan="s" h={s} />
-        <div className="gulir">
+        <div className="gulir uang">
           <table>
             <thead>
               <tr>
@@ -141,7 +141,7 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
         <p>Nilai menurut bulan iuran yang dibayar.</p>
         {unduh("penerimaan")}
         <Kendali q={q} awalan="t" h={t} />
-        <div className="gulir">
+        <div className="gulir uang">
           <table>
             <thead>
               <tr>

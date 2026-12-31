@@ -431,3 +431,53 @@ thead th {
     white-space: nowrap;
   }
 }
+
+th,
+thead th {
+  text-align: center;
+}
+
+.uang::before {
+  content: "dalam Rupiah";
+  display: block;
+  text-align: right;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: #5b6478;
+}
+
+h1,
+h2,
+h3,
+legend,
+.atas nav a,
+.atas .masuk {
+  text-transform: capitalize;
+}
+
+.batang .angka,
+.titik .tip {
+  visibility: hidden;
+}
+
+.batang > div:hover .angka,
+.batang > div:focus .angka,
+.titik:hover .tip,
+.titik:focus .tip {
+  visibility: visible;
+}
+
+.tentang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.tentang svg {
+  width: 9rem;
+}
+
+.tentang div {
+  flex: 1 1 18rem;
+}

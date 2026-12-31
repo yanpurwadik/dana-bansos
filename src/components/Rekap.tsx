@@ -9,7 +9,7 @@ const jumlahBulan = (kas: Kas, arah: "masuk" | "keluar") =>
 export function RekapUnit({ kas }: { kas: Kas }) {
   const unit = kas.filter((k) => k.unit !== "Bank" && k.unit !== "Tanpa unit");
   return (
-    <div className="gulir">
+    <div className="gulir uang">
       <table>
         <thead>
           <tr>
@@ -53,7 +53,7 @@ export function RekapBulanan({
   ] as const;
 
   return (
-    <div className="gulir">
+    <div className="gulir uang">
       <table>
         <thead>
           <tr>

@@ -6,7 +6,7 @@ import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { buatHash } from "@/lib/auth/inti";
 import { wajibAkses } from "@/lib/auth/pengguna";
 import { catat } from "@/lib/data/log";
-import { tabel, tambah, ubah } from "@/lib/data/repo";
+import { hapusBaris, tabel, tambah, ubah } from "@/lib/data/repo";
 import { periksaAkun } from "@/lib/domain/akun";
 
 const teks = (f: FormData, n: string) => String(f.get(n) ?? "");
@@ -37,6 +37,14 @@ export async function kelolaAkun(_: Hasil, f: FormData): Promise<Hasil> {
   const tindakan = teks(f, "tindakan");
   const akun = (await tabel("Pengguna", { segar: true })).find((b) => b.id === id);
   if (!akun) return { pesan: "Akun tidak ditemukan." };
+  if (tindakan === "hapus") {
+    if (id === p.id) return { pesan: "Anda tidak bisa menghapus akun sendiri." };
+    if (f.get("yakin") !== "ya") return { pesan: "Centang konfirmasi dahulu." };
+    await hapusBaris("Pengguna", id);
+    await catat(p.nama, "hapus", "Pengguna", null, { username: akun.username });
+    revalidatePath("/admin/akun");
+    return { pesan: "Akun dihapus." };
+  }
   let isian: Record<string, string>;
   let pesan: string;
   if (tindakan === "sandi") {

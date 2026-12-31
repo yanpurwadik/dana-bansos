@@ -9,9 +9,9 @@ const MENU: [string, string, Area?][] = [
   ["/rincian", "Rincian"],
   ["/penerimaan", "Penerimaan", "penerimaan"],
   ["/penyaluran", "Penyaluran", "penyaluran"],
-  ["/admin/pegawai", "Data Pegawai", "admin"],
-  ["/admin/impor", "Data Lama", "admin"],
-  ["/admin/nilai", "Kriteria", "admin"],
+  ["/admin/pegawai", "Data pegawai", "admin"],
+  ["/admin/impor", "Data lama", "admin"],
+  ["/kriteria", "Kriteria"],
   ["/admin/akun", "Akun", "admin"],
   ["/admin/log", "Log", "admin"],
   ["/tentang", "Tentang"],
@@ -41,7 +41,7 @@ export async function Menu() {
         </form>
       ) : (
         <Link href="/login" className="masuk">
-          Masuk Petugas
+          Masuk petugas
         </Link>
       )}
     </header>

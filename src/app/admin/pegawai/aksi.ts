@@ -6,7 +6,7 @@ import { catat } from "@/lib/data/log";
 import { daftarOrang } from "@/lib/data/orang";
 import { hapusLunak, tambah, ubah } from "@/lib/data/repo";
 import { bertabrakan, bulanSebelum, namaKunci } from "@/lib/domain/penempatan";
-import { KATEGORI, periksa, periksaImpor, type Pegawai } from "@/lib/domain/pegawai";
+import { periksa, periksaImpor, type Pegawai } from "@/lib/domain/pegawai";
 
 export type Hasil = { pesan: string; rincian?: string[] };
 
@@ -108,23 +108,4 @@ export async function hapusPenempatan(_: Hasil, f: FormData): Promise<Hasil> {
   await catat(p.nama, "hapus", "Penempatan", lama, baru);
   revalidatePath("/admin/pegawai");
   return { pesan: "Terhapus." };
-}
-
-export async function tambahTarif(_: Hasil, f: FormData): Promise<Hasil> {
-  const p = await wajibAkses("admin");
-  const kategori = String(f.get("kategori"));
-  const nominal = Number(f.get("nominal"));
-  const berlaku_sejak = `${f.get("bulan")}-01`;
-  if (
-    !(KATEGORI as readonly string[]).includes(kategori) ||
-    !Number.isSafeInteger(nominal) ||
-    nominal <= 0 ||
-    !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(berlaku_sejak)
-  ) {
-    return { pesan: "Isian tarif tidak sah." };
-  }
-  await tambah("Tarif", [{ kategori, nominal, berlaku_sejak }]);
-  await catat(p.nama, "tambah", "Tarif", null, { kategori, nominal, berlaku_sejak });
-  revalidatePath("/admin/pegawai");
-  return { pesan: "Tarif tersimpan." };
 }
