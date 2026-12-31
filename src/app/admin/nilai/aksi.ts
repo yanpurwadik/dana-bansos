@@ -1,5 +1,6 @@
 "use server";
 
+import { bacaNilai } from "@/lib/domain/impor";
 import { revalidatePath } from "next/cache";
 import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
@@ -11,7 +12,7 @@ import { nominalTetap } from "@/lib/domain/opsi";
 export async function ubahNominal(_: Hasil, f: FormData): Promise<Hasil> {
   const p = await wajibAkses("admin");
   const kode = String(f.get("kode"));
-  const nilai = Number(f.get("nilai"));
+  const nilai = bacaNilai(String(f.get("nilai") ?? ""));
   if (!(kode in nominalTetap([])) || !Number.isSafeInteger(nilai) || nilai <= 0) {
     return { pesan: "Isian tidak sah." };
   }

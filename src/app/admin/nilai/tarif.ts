@@ -1,5 +1,6 @@
 "use server";
 
+import { bacaNilai } from "@/lib/domain/impor";
 import { revalidatePath } from "next/cache";
 import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
@@ -11,15 +12,15 @@ export async function simpanTarif(_: Hasil, f: FormData): Promise<Hasil> {
   const p = await wajibAkses("admin");
   const id = String(f.get("id") ?? "");
   const kategori = String(f.get("kategori"));
-  const nominal = Number(f.get("nominal"));
+  const nominal = bacaNilai(String(f.get("nominal") ?? ""));
   const bulan = String(f.get("bulan"));
   if (
     !(KATEGORI as readonly string[]).includes(kategori) ||
     !Number.isSafeInteger(nominal) ||
-    nominal <= 0 ||
+    !(nominal >= 1000) ||
     !/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)
   ) {
-    return { pesan: "Isian tarif tidak sah." };
+    return { pesan: "Isian tarif tidak sah. Nilai minimal Rp1.000." };
   }
   const isian = { kategori, nominal, berlaku_sejak: `${bulan}-01` };
   const kembar = (await tabel("Tarif", { segar: true })).some(

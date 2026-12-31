@@ -57,7 +57,7 @@ export default async function Penerimaan({
               Tanggal <input type="date" name="tanggal" defaultValue={kini} max={kini} required />
             </label>{" "}
             <label>
-              Nilai <input type="number" name="nilai" min="1" required />
+              Nilai <input inputMode="numeric" name="nilai" required />
             </label>{" "}
             <label>
               Keterangan <input name="keterangan" />

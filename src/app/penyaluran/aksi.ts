@@ -1,5 +1,6 @@
 "use server";
 
+import { bacaNilai } from "@/lib/domain/impor";
 import { revalidatePath } from "next/cache";
 import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
@@ -29,7 +30,7 @@ export async function catatPenyaluran(h: HasilSalur, f: FormData): Promise<Hasil
 
   const pilihan = f.getAll("opsi").map((k) => ({
     kode: String(k),
-    nilai: Number(f.get(`nilai-${k}`)),
+    nilai: bacaNilai(String(f.get(`nilai-${k}`) ?? "")),
     teks: teks(f, `teks-${k}`),
   }));
   const item = susunItem(jenis, pilihan, nominalTetap(await tabel("NilaiBantuan")));
@@ -80,7 +81,7 @@ export async function ubahPenyaluran(_: Hasil, f: FormData): Promise<Hasil> {
   if (!baris) return { pesan: "Data tidak ditemukan atau tidak boleh Anda ubah." };
   const tanggal = teks(f, "tanggal");
   const tetap = opsiTetap(baris.jenis, baris.keterangan);
-  const nilai = tetap ? Number(baris.nilai) : Number(f.get("nilai"));
+  const nilai = tetap ? Number(baris.nilai) : bacaNilai(String(f.get("nilai") ?? ""));
   const keterangan = tetap ? String(baris.keterangan) : teks(f, "keterangan");
   if (!tanggalSah(tanggal, hariIni()) || !nilaiSah(nilai)) {
     return { pesan: "Tanggal atau nilai tidak sah." };

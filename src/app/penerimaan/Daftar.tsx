@@ -21,7 +21,7 @@ export function Daftar({ baris, kini }: { baris: Baris[]; kini: string }) {
         </label>{" "}
         {b.jenis === "bunga bank" && (
           <label>
-            Nilai <input type="number" name="nilai" min="1" defaultValue={b.nilai} required />
+            Nilai <input inputMode="numeric" name="nilai" defaultValue={b.nilai} required />
           </label>
         )}{" "}
         <label>

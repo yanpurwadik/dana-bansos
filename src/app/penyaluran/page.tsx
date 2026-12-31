@@ -90,10 +90,9 @@ export default async function Penyaluran({
                 {!opsiTetap(b.jenis, b.keterangan) && (
                   <>
                     <input
-                      type="number"
+                      inputMode="numeric"
                       name="nilai"
                       aria-label="Nilai"
-                      min="1"
                       defaultValue={b.nilai}
                     />{" "}
                     <input name="keterangan" aria-label="Keterangan" defaultValue={b.keterangan} />

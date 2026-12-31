@@ -1,5 +1,6 @@
 "use server";
 
+import { bacaNilai } from "@/lib/domain/impor";
 import { revalidatePath } from "next/cache";
 import type { Hasil } from "@/app/admin/pegawai/aksi";
 import { wajibAkses } from "@/lib/auth/pengguna";
@@ -27,7 +28,8 @@ export async function ubahPenerimaan(_: Hasil, f: FormData): Promise<Hasil> {
   const tanggal_terima = teks(f, "tanggal");
   if (!tanggalSah(tanggal_terima, hariIni())) return { pesan: "Tanggal terima tidak sah." };
   // Nilai iuran mengikuti tarif; hanya bunga bank yang nilainya boleh diubah.
-  const nilai = baris.jenis === "bunga bank" ? Number(f.get("nilai")) : Number(baris.nilai);
+  const nilai =
+    baris.jenis === "bunga bank" ? bacaNilai(String(f.get("nilai") ?? "")) : Number(baris.nilai);
   if (!nilaiSah(nilai)) return { pesan: "Nilai harus lebih dari 0." };
   if ((await saldoKini()) + nilai - Number(baris.nilai) < 0) {
     return { pesan: "Ditolak: perubahan ini membuat saldo minus." };
@@ -59,7 +61,7 @@ export async function catatBunga(_: Hasil, f: FormData): Promise<Hasil> {
   const p = await wajibAkses("penerimaan");
   if (!bolehKelola(p, { unit: "Bank" })) return { pesan: "Hanya untuk unit Bank." };
   const tanggal_terima = teks(f, "tanggal");
-  const nilai = Number(f.get("nilai"));
+  const nilai = bacaNilai(String(f.get("nilai") ?? ""));
   if (!tanggalSah(tanggal_terima, hariIni()) || !nilaiSah(nilai)) {
     return { pesan: "Tanggal atau nilai tidak sah." };
   }

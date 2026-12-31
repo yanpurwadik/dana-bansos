@@ -92,11 +92,10 @@ function Isian({ jenis, tetap, pegawai, kini }: Props) {
             )}{" "}
             {kode.includes(o.kode) && !o.nilai && (
               <input
-                type="number"
+                inputMode="numeric"
                 name={`nilai-${o.kode}`}
                 aria-label={`Nilai ${o.label}`}
                 placeholder="Nilai (Rp)"
-                min="1"
                 required
               />
             )}
