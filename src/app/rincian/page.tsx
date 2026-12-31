@@ -2,7 +2,7 @@ import { penggunaSaatIni } from "@/lib/auth/pengguna";
 import { dataRincian } from "@/lib/data/rincian";
 import { tabel } from "@/lib/data/repo";
 import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
-import { tabelIuran } from "@/lib/domain/rekap";
+import { cariNama, tabelIuran } from "@/lib/domain/rekap";
 import { susunRincian } from "@/lib/domain/rincian";
 import { UNIT_PEGAWAI } from "@/lib/domain/unit";
 
@@ -55,8 +55,10 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
     unit,
     lengkap,
   });
-  const terima = tabelIuran(tahun, await dataRincian("penerimaan")).filter(
-    (b) => !unit || b.unit === unit,
+  const nama = q.nama ?? "";
+  const terima = cariNama(
+    tabelIuran(tahun, await dataRincian("penerimaan")).filter((b) => !unit || b.unit === unit),
+    nama,
   );
   const s = potong(salur.baris, q, "s");
   const t = potong(terima, q, "t");
@@ -138,7 +140,20 @@ export default async function Rincian({ searchParams }: { searchParams: Promise<
 
       <section className="palet">
         <h2>Penerimaan iuran {tahun}</h2>
-        <p>Nilai menurut bulan iuran yang dibayar.</p>
+        <p id="cari">
+          Nilai menurut bulan iuran yang dibayar. {terima.length} pegawai ditampilkan.
+        </p>
+        <form action="#cari">
+          {Object.entries(q)
+            .filter(([k]) => k !== "nama" && k !== "th")
+            .map(([k, v]) => (
+              <input key={k} type="hidden" name={k} value={v} />
+            ))}
+          <label>
+            Cari nama pegawai <input type="search" name="nama" defaultValue={nama} />
+          </label>
+          <button type="submit">Cari</button>
+        </form>
         {unduh("penerimaan")}
         <Kendali q={q} awalan="t" h={t} />
         <div className="gulir uang">

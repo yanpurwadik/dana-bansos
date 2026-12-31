@@ -9,6 +9,7 @@ import { daftarOrang } from "@/lib/data/orang";
 import { BULAN, hariIni, rupiah } from "@/lib/domain/iuran";
 import { ikutPenempatan } from "@/lib/domain/penempatan";
 import {
+  cariNama,
   jumlahDonatur,
   perJenis,
   rekapKas,
@@ -23,10 +24,10 @@ export const dynamic = "force-dynamic";
 export default async function Beranda({
   searchParams,
 }: {
-  searchParams: Promise<{ tahun?: string; unit?: string }>;
+  searchParams: Promise<{ tahun?: string; unit?: string; nama?: string }>;
 }) {
   const kini = hariIni().slice(0, 4);
-  const { tahun = kini, unit = "" } = await searchParams;
+  const { tahun = kini, unit = "", nama = "" } = await searchParams;
   const masuk = await tabel("Penerimaan");
   const keluar = await tabel("Pengeluaran");
   const r = ringkasTahun(tahun, await tabel("SaldoAwal"), masuk, keluar);
@@ -37,7 +38,10 @@ export default async function Beranda({
   const kas = rekapKas(tahun, efektif, keluar, [...UNIT_PEGAWAI, "Bank"]);
   // Baris tanpa unit hanya berisi pengeluaran, jadi tidak perlu di tampilan penerimaan.
   const kasUnit = kas.filter((k) => k.unit !== "Tanpa unit");
-  const iuran = tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit);
+  const iuran = cariNama(
+    tabelIuran(tahun, efektif).filter((b) => !unit || b.unit === unit),
+    nama,
+  );
   const daftarTahun = [
     ...new Set([kini, tahun, ...masuk.map((b) => String(b.tanggal_terima).slice(0, 4))]),
     ...masuk.map((b) => String(b.tahun_iuran)),
@@ -130,7 +134,15 @@ export default async function Beranda({
         />
       </section>
       <section className="palet">
-        <h2>Iuran pegawai menurut bulan iuran</h2>
+        <h2 id="iuran">Iuran pegawai menurut bulan iuran</h2>
+        <form action="#iuran">
+          <input type="hidden" name="tahun" value={tahun} />
+          <input type="hidden" name="unit" value={unit} />
+          <label>
+            Cari nama pegawai <input type="search" name="nama" defaultValue={nama} />
+          </label>
+          <button type="submit">Cari</button>
+        </form>
         {iuran.length === 0 ? (
           <p>Belum ada iuran untuk pilihan ini.</p>
         ) : (

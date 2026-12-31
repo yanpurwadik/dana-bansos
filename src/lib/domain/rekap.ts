@@ -77,3 +77,9 @@ export function jumlahDonatur(tahun: string, penerimaan: Baris[], unit = "") {
       .map((b) => b.pegawai_id),
   ).size;
 }
+
+/** Pencarian sebagian nama, tanpa membedakan huruf besar dan kecil. */
+export const cariNama = <T extends { nama: string }>(daftar: T[], cari: string) => {
+  const kata = cari.trim().toLowerCase();
+  return kata ? daftar.filter((b) => b.nama.toLowerCase().includes(kata)) : daftar;
+};
