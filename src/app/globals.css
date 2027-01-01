@@ -478,3 +478,80 @@ legend,
   padding: 0;
   list-style: none;
 }
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+}
+
+.login-kartu {
+  width: min(100%, 24rem);
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--garis);
+  box-shadow: 0 16px 40px rgb(31 58 138 / 20%);
+  animation: muncul 0.4s ease-out;
+}
+
+.login-kepala {
+  text-align: center;
+  padding: 1.5rem 1rem 1rem;
+  background: linear-gradient(160deg, #e6f4fc, #fff);
+  border-top: 6px solid var(--biru-tua);
+  border-bottom: 3px solid var(--emas);
+}
+
+.login-kepala h1 {
+  font-size: 1.35rem;
+}
+
+.login-kepala p {
+  margin: 0.25rem 0 0;
+}
+
+.login form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.login label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.login input:focus {
+  border-color: var(--biru-langit);
+  box-shadow: 0 0 0 3px rgb(20 153 220 / 25%);
+  outline: none;
+}
+
+.login [role="alert"] {
+  margin: 0;
+  color: var(--maroon);
+  background: #fbecee;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+
+.login-catatan {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #5b6478;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-kartu {
+    animation: none;
+  }
+}
